@@ -126,9 +126,8 @@ function render(){
     const cnt=vis.filter(t=>done[t.id]).length;REM+=vis.length-cnt;
     if(syncStreak(k,vis))save();
     sec.dataset.k=k;sec.dataset.left=vis.length-cnt;
-    // Finished lists fold away on their own and open again once they reset (or gain an unfinished task).
-    if(vis.length>0&&cnt===vis.length){if(S.fullSeen[k]!==S.cycle[k]){S.fullSeen[k]=S.cycle[k];S.collapsed[k]=true;S.autoCol[k]=true;save()}}
-    else{let c=false;if(S.fullSeen[k]!==undefined){delete S.fullSeen[k];c=true}if(S.autoCol[k]){S.autoCol[k]=false;S.collapsed[k]=false;c=true}if(c)save()}
+    // Reopen sections collapsed automatically by older versions; preserve manual collapse.
+    if(S.autoCol[k]){S.autoCol[k]=false;S.collapsed[k]=false;save()}
     const stk=curStreak(k),sb=S.streak[k]?S.streak[k].best:0;
     const stkT=stk?" · Streak "+stk+" "+CYCLES[k].unit+(stk>1?"s":"")+(sb>stk?" (best "+sb+")":""):(sb?" · Best streak "+sb:"");
     sec.innerHTML=`<div class="head"><h2 class="h2c" title="Click to collapse / expand">${CYCLES[k].title}</h2><span class="timer" data-k="${k}"></span></div>
@@ -176,7 +175,7 @@ function render(){
           row.onclick=()=>{snap("Subtask updated");const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(done[sub.id])delete done[sub.id];else done[sub.id]=true;if(subCount(t,done)===subs(t).length){done[t.id]=true;t.subOpen=false}else if(subCount(t,done)<subs(t).length)delete done[t.id];if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;save();render();if(row.isConnected===false){const next=document.querySelector(`[data-sub-id="${CSS.escape(sub.id)}"]`);if(next&&!next.closest("[hidden]"))next.focus({preventScroll:true})}};row.dataset.subId=sub.id;panel.appendChild(row)}
         li.querySelector(".n").appendChild(panel);panel.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});panel.addEventListener("dragstart",e=>e.preventDefault());
       }ul.appendChild(li)});
-    sec.querySelector("[data-all]").onclick=()=>{if(!vis.length)return;const wasFull=vis.every(t=>done[t.id]);snap(wasFull?"Unmarked all":"Marked all done");vis.forEach(t=>setParent(t,done,!wasFull));if(!wasFull){POP=k;S.fullSeen[k]=S.cycle[k];S.collapsed[k]=false;S.autoCol[k]=false}save();render()};
+    sec.querySelector("[data-all]").onclick=()=>{if(!vis.length)return;const wasFull=vis.every(t=>done[t.id]);snap(wasFull?"Unmarked all":"Marked all done");vis.forEach(t=>setParent(t,done,!wasFull));if(!wasFull){POP=k}save();render()};
     const sh=sec.querySelector("[data-sh]");if(sh)sh.onclick=()=>{S.showHidden[k]=!show;save();render()};
     sec.querySelector("[data-sel]").onclick=()=>{const every=shown.length&&shown.every(t=>SEL.has(t.id));shown.forEach(t=>every?SEL.delete(t.id):SEL.add(t.id));render()};
     sec.querySelector("[data-new]").onclick=()=>openEdit(k,{id:uid(),name:"",hidden:false},true);
