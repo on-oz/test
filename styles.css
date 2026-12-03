@@ -181,3 +181,7 @@ section{position:relative}
 
 /* Add entry is available in edit mode in either layout. */
 body .add{display:none}body.edit .add{display:flex}body.edit section.col .add{display:none}
+
+/* Backup import actions */
+#imBox .import-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
+#imBox .import-actions button{min-width:0;min-height:38px;padding:6px 4px;white-space:normal;line-height:1.2}

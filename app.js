@@ -115,8 +115,8 @@ function bindSwipe(li,onRight,onLeft){
 }
 
 function render(){
-  document.body.classList.toggle("compact",ROOT.compact!==false);
-  $("compact").classList.toggle("on",ROOT.compact!==false);syncView();REM=0;
+  document.body.classList.add("compact");
+  syncView();REM=0;
   const app=document.getElementById("app");app.innerHTML="";
   for(const k in CYCLES){
     const sec=document.createElement("section");
@@ -203,7 +203,6 @@ $("fE").onsubmit=e=>{const n=$("eN").value.trim();if(!editing||!n){e.preventDefa
 $("eC").onclick=()=>$("dlgE").close();
 $("eWa").onclick=()=>{const n=$("eN").value.trim();if(!n){$("eN").focus();$("eN").reportValidity();return}$("eW").value=autoWiki(n);$("eW").dispatchEvent(new Event("input",{bubbles:true}));$("eW").focus()};
 $("edit").onclick=()=>{const on=document.body.classList.toggle("edit");$("edit").classList.toggle("on",on);if(!on)SEL.clear();render()};
-$("compact").onclick=()=>{ROOT.compact=ROOT.compact===false;save();render()};
 $("tundo").onclick=()=>{if(!UNDO)return;SEL.clear();ROOT.profiles=JSON.parse(UNDO.p);ROOT.current=ROOT.profiles[UNDO.cur]?UNDO.cur:Object.keys(ROOT.profiles)[0];UNDO=null;pick();save();fillProf();render();$("toast").classList.remove("show")};
 $("theme").onclick=()=>$("dlgT").showModal();$("tClose").onclick=()=>$("dlgT").close();
 $("dlgT").addEventListener("click",e=>{const b=e.target.closest("[data-th],[data-ac]");if(!b)return;if(b.dataset.th)ROOT.theme=b.dataset.th;if(b.dataset.ac)ROOT.accent=b.dataset.ac;save();applyTheme()});
@@ -217,20 +216,16 @@ function buildBtnOpts(){BTNS.forEach(([k,label,ico])=>{const l=document.createEl
 function syncView(){const off=ROOT.btnOff||{};$("hdone").checked=!!ROOT.hideDone;$("dlast").checked=!!ROOT.doneLast;
   BTNS.forEach(([k])=>{document.body.classList.toggle("no-"+k,!!off[k]);const i=document.querySelector(`[data-btn="${k}"]`);if(i)i.checked=!off[k]});
   $("vbtn").classList.toggle("on",!!(ROOT.hideDone||ROOT.doneLast||BTNS.some(([k])=>off[k])))}
-let FMT="code";
-function showExport(){const j=JSON.stringify(ROOT,null,FMT==="json"?2:0);
-  $("tok").value=FMT==="json"?j:btoa(unescape(encodeURIComponent(j)));
-  document.querySelectorAll("[data-fmt]").forEach(b=>{b.classList.toggle("on",b.dataset.fmt===FMT);b.setAttribute("aria-pressed",b.dataset.fmt===FMT)});$("copy").textContent="Copy"}
+function showExport(){$("tok").value=JSON.stringify(ROOT,null,2);$("copy").textContent="Copy"}
 function openIO(){ $("exBox").style.display=""; $("imBox").style.display="";
   showExport(); $("imp").value=""; $("file").value=""; $("err").style.display="none";
   $("dlg").showModal()}
 $("io").onclick=openIO;
 $("close").onclick=()=>$("dlg").close();
-document.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=()=>{FMT=b.dataset.fmt;showExport()});
 $("copy").onclick=async()=>{$("tok").select();try{await navigator.clipboard.writeText($("tok").value)}catch(e){if(!document.execCommand("copy"))return}$("copy").textContent="Copied ✓"};
-$("dl").onclick=()=>{const json=FMT==="json",a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([$("tok").value],{type:json?"application/json":"text/plain"}));
-  a.download="rs-checklist-"+new Date().toISOString().slice(0,10)+(json?".json":".txt");
+$("dl").onclick=()=>{const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([$("tok").value],{type:"application/json"}));
+  a.download="rs-checklist-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $("pick").onclick=()=>$("file").click();
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("err").style.display="none";
@@ -343,3 +338,13 @@ window.RSChecklist={
   }
 };
 $("yr").textContent=new Date().getFullYear();load();buildSwatches();buildBtnOpts();applyTheme();checkResets();RS=[];fillProf();render();setInterval(tick,1000);
+
+// Dismiss modal dialogs only when a pointer gesture starts and ends outside.
+document.querySelectorAll("dialog").forEach(d=>{
+  let outsideStart=false;
+  const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+  d.addEventListener("pointerdown",e=>{outsideStart=outside(e)});
+  d.addEventListener("pointercancel",()=>{outsideStart=false});
+  d.addEventListener("click",e=>{if(d.open&&outsideStart&&outside(e))d.close();outsideStart=false});
+  d.addEventListener("close",()=>{outsideStart=false});
+});

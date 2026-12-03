@@ -13,14 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="RS Checklist">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="compact">
 <header id="hdr">
   <h1>⏱ <span class="ttl">RS Checklist</span></h1>
   <div class="tools">
     <input type="text" id="q" placeholder="🔍 Search tasks…"><button id="mnu" class="mnu" title="Menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="tb">☰</button>
     <div class="tb" id="tb">
       <button id="pbtn" title="Switch, add, rename or delete characters" aria-haspopup="true" aria-expanded="false">👤 <span id="pname"></span> ▾</button><button id="bell" title="Notify me when lists reset">🔔</button><button id="edit">✎ Edit</button>
-      <button id="compact" title="Toggle compact layout">⊟ Compact</button>
       <button id="vbtn" title="Filter completed tasks and choose which row buttons show" aria-haspopup="true" aria-expanded="false">⚙ Filter ▾</button>
       <button id="theme" title="Theme and accent colour">◐ Theme</button>
       <button id="io" title="Export or restore a local checklist backup">↕ Backup &amp; Restore</button>
@@ -48,8 +47,7 @@
 <dialog id="dlg">
   <div id="exBox">
     <b>Export backup</b>
-    <p>Save a copy of your checklist and progress as a compact code or readable JSON.</p>
-    <div class="row" style="margin-bottom:8px"><button data-fmt="code">Code</button><button data-fmt="json">JSON</button></div>
+    <p>Save a copy of your checklist and progress as a JSON backup.</p>
     <textarea id="tok" readonly aria-label="Exported data"></textarea>
     <div class="row"><button id="copy">Copy</button><button id="dl">Download file</button></div>
   </div>
@@ -57,9 +55,9 @@
     <b>Import backup</b>
     <p>Paste a backup code or JSON, or choose a file. Importing replaces your current checklist and syncs the imported data to your cloud account if connected.</p>
     <textarea id="imp" aria-label="Data to import"></textarea>
-    <div class="row" style="margin-bottom:8px"><button type="button" id="pick">Choose file…</button><input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
     <p id="err" style="color:#e57373;display:none">That doesn’t look right. Check the code, JSON or file and try again.</p>
-    <div class="row"><button id="go">Import</button><button id="defs">Reset to defaults</button></div>
+    <div class="row import-actions"><button type="button" id="pick">Choose file…</button><button id="go">Import</button><button id="defs">Reset to defaults</button></div>
   </div>
   <div class="row"><button id="close">Close</button></div>
 </dialog>
