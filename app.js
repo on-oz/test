@@ -61,10 +61,10 @@ function applyTheme(){const t=ROOT.theme||"dark";document.documentElement.datase
   const light=t==="light"||(t==="auto"&&mq&&mq.matches),custom=/^#[0-9a-f]{6}$/i.test(ROOT.accent||""),name=ACC[ROOT.accent]?ROOT.accent:"gold";
   document.documentElement.style.setProperty("--accent",custom?readable(ROOT.accent,light):ACC[name][light?1:0]);
   document.querySelector('meta[name=theme-color]').content=light?"#f5f4f0":"#000000";
-  const cp=$("acCustom");cp.classList.toggle("on",custom);if(custom)cp.value=ROOT.accent;
+  const cp=$("acCustom");cp.classList.toggle("on",custom);cp.value=custom?ROOT.accent:ACC[name][0];
   document.querySelectorAll("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===t));
   document.querySelectorAll(".swb").forEach(b=>{b.style.background=ACC[b.dataset.ac][light?1:0];b.classList.toggle("on",!custom&&b.dataset.ac===name)})}
-function buildSwatches(){const r=$("acRow");r.innerHTML="";for(const k in ACC){const b=document.createElement("button");b.className="swb";b.dataset.ac=k;b.title=k[0].toUpperCase()+k.slice(1);b.setAttribute("aria-label",b.title+" accent");r.appendChild(b)}
+function buildSwatches(){const r=$("acRow");r.innerHTML="";for(const k of ["gold","blue","green","red","purple","teal"]){const b=document.createElement("button");b.className="swb";b.dataset.ac=k;b.title=k[0].toUpperCase()+k.slice(1);b.setAttribute("aria-label",b.title+" accent");r.appendChild(b)}
   const c=document.createElement("input");c.type="color";c.id="acCustom";c.value="#f2b84b";c.title="Custom colour";c.setAttribute("aria-label","Custom accent colour");
   c.oninput=()=>{ROOT.accent=c.value;save();applyTheme()};r.appendChild(c)}
 function fmt(ms){let s=Math.max(0,Math.floor(ms/1000));const d=Math.floor(s/86400);s%=86400;
@@ -117,6 +117,7 @@ function bindSwipe(li,onRight,onLeft){
 function render(){
   document.body.classList.add("compact");
   syncView();REM=0;
+  document.body.classList.toggle("searching",!!Q);
   const editMode=document.body.classList.contains("edit");
   const app=document.getElementById("app");app.innerHTML="";
   for(const k in CYCLES){
@@ -133,14 +134,14 @@ function render(){
     sec.innerHTML=`<div class="head"><h2 class="h2c" title="Click to collapse / expand">${CYCLES[k].title}</h2><span class="timer" data-k="${k}"></span></div>
       <div class="sub">${cnt===vis.length&&vis.length?"🎉 All done":cnt+"/"+vis.length+" done"}${skn?" · "+skn+" skipped":""}${stkT} · Resets ${resetLabel(k)}</div>
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><ul></ul>
-      <div class="row"><button data-all ${vis.length?"":"disabled"}>${vis.length&&cnt===vis.length?"↶ Unmark all":"✓ Mark all"}</button><button class="ed" data-sel>☑ Select all</button>${hn&&!editMode?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div>
+      <div class="row"><button data-all ${vis.length?"":"disabled"}>${vis.length&&cnt===vis.length?"↶ Unmark all":"✓ Mark all"}</button><button class="ed" data-sel>☑ Select all</button>${hn&&!editMode&&!Q?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div>
       <div class="add"><button type="button" data-new>＋ Add Entry</button></div>`;
-    if(S.collapsed[k])sec.classList.add("col");
-    sec.querySelector(".h2c").onclick=()=>{S.collapsed[k]=!S.collapsed[k];S.autoCol[k]=false;save();render()};
+    if(S.collapsed[k]&&!Q)sec.classList.add("col");
+    sec.querySelector(".h2c").onclick=()=>{if(Q)return;S.collapsed[k]=!S.collapsed[k];S.autoCol[k]=false;save();render()};
     const ul=sec.querySelector("ul");if(vis.length&&cnt===vis.length)sec.classList.add("full");if(POP===k&&vis.length&&cnt===vis.length){sec.classList.add("pop");celebrate(sec)}
     if(TICK&&TICK.k===k){sec.classList.add("tk");const bi=sec.querySelector(".bar i");if(bi)bi.style.setProperty("--from",(vis.length?Math.max(0,cnt-1)/vis.length*100:0)+"%")}
     all.map((t,i)=>[t,i]).sort((a,b)=>rankOf(k,a[0])-rankOf(k,b[0])||a[1]-b[1]).map(x=>x[0]).forEach(t=>{
-      if(t.hidden&&!show&&!editMode)return;
+      if(t.hidden&&!show&&!editMode&&!Q)return;
       if(ROOT.hideDone&&done[t.id]&&!t.skipped&&!Q&&!editMode)return;
       if(Q&&!(t.name+" "+(t.note||"")+" "+subs(t).map(s=>s.name+" "+(s.note||"")).join(" ")).toLowerCase().includes(Q))return;shown.push(t);
       const sk=!!t.skipped,isDone=!!done[t.id]&&!sk;
@@ -167,7 +168,7 @@ function render(){
         const expanded=!!t.subOpen||!!Q;
         const toggle=document.createElement("button");toggle.type="button";toggle.className="subtoggle";
         toggle.setAttribute("aria-expanded",String(expanded));toggle.innerHTML=`<span class="subname">${esc(t.name)}</span> <span class="subcount">${subCount(t,done)}/${subs(t).length}</span> <span class="subchevron" aria-hidden="true">${expanded?"▾":"▸"}</span>`;
-        toggle.onclick=()=>{t.subOpen=!expanded;save();render()};
+        toggle.onclick=()=>{if(Q)return;t.subOpen=!expanded;save();render()};
         const title=li.querySelector(".n>b");title.replaceChildren(toggle);
         if(t.url){const link=document.createElement("a");link.href=t.url;link.target="_blank";link.rel="noopener";link.className="subparentlink";link.textContent="↗";link.title="Open entry link";link.setAttribute("aria-label","Open entry link");title.appendChild(link)}
         const panel=document.createElement("div");panel.className="subpanel";panel.hidden=!expanded;

@@ -238,7 +238,7 @@ body.compact li:has(.subpanel)>.a{flex-shrink:0;padding-top:2px;padding-bottom:2
 .hidden-tag{display:none}
 body.edit li.hid{opacity:1}
 body.edit li.hid>.n{opacity:.65}
-body.edit li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
+body.edit li.hid .hidden-tag,body.searching li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
 
 /* Accent swatches are colour samples, not standard dialog buttons. */
 #dlgT #acRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 2px}
@@ -248,3 +248,12 @@ body.edit li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600
 #dlgT #acCustom::-webkit-color-swatch-wrapper{padding:0}
 #dlgT #acCustom::-webkit-color-swatch{border:0;border-radius:50%}
 #dlgT #acCustom::-moz-color-swatch{border:0;border-radius:50%}
+
+/* Search reveals hidden entries without changing their saved visibility. */
+body.searching li.hid{opacity:1}
+body.searching li.hid>.n{opacity:.65}
+
+/* Keep the native colour input interactive, with a permanent rainbow face. */
+#dlgT #acRow #acCustom{appearance:none;-webkit-appearance:none;background:conic-gradient(#ff4545,#ffd447,#54d76b,#39d5ed,#5267ff,#d94bdf,#ff4545)!important;cursor:pointer}
+#dlgT #acCustom::-webkit-color-swatch{background:transparent!important;border:0}
+#dlgT #acCustom::-moz-color-swatch{background:transparent!important;border:0}
