@@ -14,7 +14,7 @@ const BOOK=ICO('<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22
 const ACC={gold:["#f2b84b","#a66a00"],blue:["#5aa9ff","#1a62c9"],green:["#5fd38d","#1d7a45"],red:["#ff7a7a","#c02f2f"],purple:["#b794f6","#6b3fc0"],teal:["#4fd1c5","#0f7f78"],
   orange:["#ff9f45","#b45309"],yellow:["#ffe066","#806600"],lime:["#b5e655","#4d7c0f"],emerald:["#34d399","#047857"],cyan:["#38d9f5","#0e7490"],
   indigo:["#8c9eff","#3f51b5"],magenta:["#e879f9","#a21caf"],pink:["#ff8cc6","#be185d"],coral:["#ff8a70","#bf4328"],silver:["#c9d1d9","#4b5563"]};
-const BTNS=[["wk","Wiki",()=>BOOK],["sp","Skip",()=>SKIP],["pn","Favourite",()=>STAR],["hd","Hide / show entry",()=>EYE]];
+const BTNS=[["wk","Wiki",()=>BOOK],["hd","Hide / show entry",()=>EYE]];
 
 function readable(hex,light){let c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   const lum=a=>{const v=a.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
@@ -24,7 +24,7 @@ function readable(hex,light){let c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))
 const mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
 const KEY="rschecklist-v2";
 let S,ROOT,RS=[],editK,DRAG,POP,TICK=null,Q="",UNDO=null,UT,REM=0,PM=null;const SEL=new Set();
-const rankOf=(k,t)=>(ROOT.doneLast&&(S.done[k][t.id]||t.skipped)?2:0)+(t.pinned?0:1);
+const rankOf=(k,t)=>ROOT.doneLast&&S.done[k][t.id]?1:0;
 const uid=()=>Math.random().toString(36).slice(2,9);
 function defaultSubs(name){return (SHOP_SUBS[name]||[]).map(x=>({id:uid(),name:x[0],note:x[1]||""}))}
 function subs(t){return Array.isArray(t.subs)?t.subs:[]}
@@ -38,7 +38,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
   else ROOT={current:"p1",profiles:{p1:{name:"Main",data:(o&&o.tasks&&o.done)?o:fresh()}}};
   pick()}
 function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{};S.collapsed=S.collapsed||{};S.streak=S.streak||{};S.autoCol=S.autoCol||{};S.fullSeen=S.fullSeen||{};
-  for(const k in S.tasks)S.tasks[k].forEach(t=>{if(t.subs===undefined){t.subs=defaultSubs(t.name);t.autoSub=true;if(S.done[k][t.id])setParent(t,S.done[k],true)}for(const sub of subs(t))delete sub.wiki;if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
+  for(const k in S.tasks)S.tasks[k].forEach(t=>{delete t.pinned;delete t.skipped;if(t.subs===undefined){t.subs=defaultSubs(t.name);t.autoSub=true;if(S.done[k][t.id])setParent(t,S.done[k],true)}for(const sub of subs(t))delete sub.wiki;if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
 function checkResets(){const n=new Date();let ch=false;
@@ -98,6 +98,7 @@ function bindSwipe(li,onRight,onLeft){
     if(!start)return;if(e.touches.length!==1){clear();return}
     const t=e.touches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
     if(!start.locked){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){clear();return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;start.locked=true}
+    if(dx<0){clear();return}
     if(e.cancelable)e.preventDefault();
     li.classList.toggle('swipe-right',dx>0);li.classList.toggle('swipe-left',dx<0);
     li.style.setProperty('--swipe-x',Math.max(-75,Math.min(75,dx))+'px');
@@ -107,7 +108,7 @@ function bindSwipe(li,onRight,onLeft){
     if(!start)return;const t=Array.from(e.changedTouches).find(t=>t.identifier===start.id);
     const dx=t?t.clientX-start.x:0,dy=t?t.clientY-start.y:0;
     const valid=start.locked&&Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.5;clear();
-    if(!valid||document.body.classList.contains('edit'))return;
+    if(!valid||dx<0||document.body.classList.contains('edit'))return;
     if(e.cancelable)e.preventDefault();
     if((dx>0?onRight:onLeft)()){try{navigator.vibrate?.(18)}catch(_){}}
   },{passive:false});
@@ -133,7 +134,7 @@ function render(){
       <div class="sub">${cnt===vis.length&&vis.length?"🎉 All done":cnt+"/"+vis.length+" done"}${skn?" · "+skn+" skipped":""}${stkT} · Resets ${resetLabel(k)}</div>
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><ul></ul>
       <div class="row"><button data-reset>↺ Reset</button><button data-all>✓ Mark all</button><button class="ed" data-sel>☑ Select all</button>${hn?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div>
-      <form class="add"><input type="text" name="name" placeholder="New task…" required><input type="text" name="url" placeholder="Link (optional)"><input type="text" name="note" placeholder="Notes (optional)" style="flex-basis:100%"><button>＋ Add</button><button type="button" data-new>＋ New entry…</button></form>`;
+      <div class="add"><button type="button" data-new>＋ Add Entry</button></div>`;
     if(S.collapsed[k])sec.classList.add("col");
     sec.querySelector(".h2c").onclick=()=>{S.collapsed[k]=!S.collapsed[k];S.autoCol[k]=false;save();render()};
     const ul=sec.querySelector("ul");if(vis.length&&cnt===vis.length)sec.classList.add("full");if(POP===k&&vis.length&&cnt===vis.length){sec.classList.add("pop");celebrate(sec)}
@@ -145,21 +146,16 @@ function render(){
       const sk=!!t.skipped,isDone=!!done[t.id]&&!sk;
       const li=document.createElement("li");li.className=[isDone?"done":"",t.hidden?"hid":"",sk?"skp":"",t.pinned?"pinned":"",SEL.has(t.id)?"sel":""].filter(Boolean).join(" ");
       if(TICK&&TICK.id===t.id)li.classList.add("just");
-      const pinBtn=`<button class="a pn${t.pinned?" on":""}" title="${t.pinned?"Unpin":"Pin to top"}" aria-pressed="${!!t.pinned}">${t.pinned?STARF:STAR}</button>`;
-      const skipBtn=`<button class="a sp${sk?" on":""}" title="${sk?"Unskip":"Skip until next reset"}" aria-pressed="${sk}">${SKIP}</button>`;
       const label=t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.name)}</a>`:esc(t.name);
       li.innerHTML=`<input type="checkbox" class="dc" aria-label="Done" ${isDone?"checked":""} ${sk?"disabled":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}</b>${sk?'<span class="tag">Skipped today</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
-        <button class="a ed up" title="Move up">▲</button><button class="a ed dn" title="Move down">▼</button><button class="a ed en" title="Edit">✎</button>${pinBtn}${skipBtn}${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}">${t.hidden?EYE:EYEOFF}</button><button class="a ed del" title="Delete">✕</button>`;
+        <button class="a ed en" title="Edit">✎</button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}">${t.hidden?EYE:EYEOFF}</button><button class="a ed del" title="Delete">✕</button>`;
       li.querySelector(".sc").onchange=e=>{if(e.target.checked)SEL.add(t.id);else SEL.delete(t.id);li.classList.toggle("sel",e.target.checked);updateBulk()};
-      li.querySelector(".pn").onclick=()=>{t.pinned=!t.pinned;save();render()};
-      const skipTask=()=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);t.skipped=!t.skipped;const remaining=all.filter(x=>!x.hidden&&!x.skipped);if(!wasFull&&remaining.length&&remaining.every(x=>done[x.id]))POP=k;save();render()};
-      li.querySelector(".sp").onclick=skipTask;
       const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
       li.querySelector(".dc").onchange=e=>setDone(e.target.checked);
-      bindSwipe(li,()=>{if(t.skipped||done[t.id])return false;setDone(true);return true},()=>{if(t.skipped||done[t.id])return false;skipTask();return true});
+      bindSwipe(li,()=>{if(t.skipped||done[t.id])return false;setDone(true);return true},()=>false);
       const inf=li.querySelector(".info");if(inf)inf.onclick=()=>li.classList.toggle("open");
       li.querySelector(".hd").onclick=()=>{t.hidden=!t.hidden;save();render()};
-      li.querySelector(".en").onclick=()=>openEdit(k,t);li.querySelector(".up").onclick=()=>shift(k,t.id,-1);li.querySelector(".dn").onclick=()=>shift(k,t.id,1);
+      li.querySelector(".en").onclick=()=>openEdit(k,t);
       li.querySelector(".del").onclick=()=>{{SEL.delete(t.id);snap("Deleted “"+t.name+"”");S.tasks[k]=all.filter(a=>a.id!==t.id);clearTask(t,done);save();render()}};
       li.draggable=true;
       li.ondragstart=e=>{DRAG={k,id:t.id};e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",t.id)}catch(_){}};
@@ -184,8 +180,6 @@ function render(){
     const sh=sec.querySelector("[data-sh]");if(sh)sh.onclick=()=>{S.showHidden[k]=!show;save();render()};
     sec.querySelector("[data-sel]").onclick=()=>{const every=shown.length&&shown.every(t=>SEL.has(t.id));shown.forEach(t=>every?SEL.delete(t.id):SEL.add(t.id));render()};
     sec.querySelector("[data-new]").onclick=()=>openEdit(k,{id:uid(),name:"",hidden:false},true);
-    sec.querySelector("form").onsubmit=e=>{e.preventDefault();const f=e.target,name=f.name.value.trim();
-      if(name){openEdit(k,{id:uid(),name,url:fixUrl(f.url.value.trim()),note:f.note.value.trim(),wiki:autoWiki(name),hidden:false},true)}};
     sec.ondragover=e=>{if(DRAG)e.preventDefault()};
     sec.ondrop=e=>{e.preventDefault();if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,null)}};
     app.appendChild(sec)}
@@ -201,7 +195,7 @@ function tick(){
 
 const $=id=>document.getElementById(id);
 let editing=null,adding=false,draftSubs=[];
-function drawSubs(){const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><div class="row"><button type="button" data-up>↑</button><button type="button" data-down>↓</button><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note"].forEach((k,j)=>inputs[j].oninput=()=>s[k]=inputs[j].value);row.querySelector("[data-up]").disabled=i===0;row.querySelector("[data-down]").disabled=i===draftSubs.length-1;const move=j=>{[draftSubs[i],draftSubs[j]]=[draftSubs[j],draftSubs[i]];drawSubs()};row.querySelector("[data-up]").onclick=()=>move(i-1);row.querySelector("[data-down]").onclick=()=>move(i+1);row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
+function drawSubs(){const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><div class="row"><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note"].forEach((k,j)=>inputs[j].oninput=()=>s[k]=inputs[j].value);row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
 $("eMulti").onchange=()=>{if($("eMulti").checked&&!draftSubs.length)draftSubs.push({id:uid(),name:""});drawSubs()};
 $("subAdd").onclick=()=>{draftSubs.push({id:uid(),name:""});drawSubs()};
 function openEdit(k,t,isNew=false){editing=t;editK=k;adding=isNew;$("entryTitle").textContent=adding?"Add entry":"Edit task";draftSubs=subs(t).map(s=>({...s}));$("eMulti").checked=!!draftSubs.length;$("eAuto").checked=t.autoSub!==false;drawSubs();$("eN").value=t.name;$("eU").value=t.url||"";$("eT").value=t.note||"";$("eW").value=t.wiki||"";$("eL").value=k;$("dlgE").showModal()}
@@ -262,9 +256,6 @@ $("defs").onclick=()=>{if(confirm("Replace all your tasks and progress with the 
 function moveTask(fk,id,tk,before){if(before===id)return;const from=S.tasks[fk],i=from.findIndex(x=>x.id===id);if(i<0)return;
   const [t]=from.splice(i,1);if(fk!==tk){clearTask(t,S.done[fk]);t.skipped=false}
   const to=S.tasks[tk];let j=before?to.findIndex(x=>x.id===before):-1;if(j<0)j=to.length;to.splice(j,0,t);save();render()}
-function shift(k,id,d){const a=S.tasks[k];const i=a.findIndex(x=>x.id===id);let j=i+d;
-  while(j>=0&&j<a.length&&((a[j].hidden&&!S.showHidden[k])||rankOf(k,a[j])!==rankOf(k,a[i])))j+=d;
-  if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 function notify(m){if(!(ROOT.notif&&"Notification" in window&&Notification.permission==="granted"))return;
   const plain=()=>{try{new Notification("RS Checklist",{body:m})}catch(e){}};
   if(!("serviceWorker" in navigator)){plain();return}
@@ -321,7 +312,7 @@ $("bmove").onchange=e=>{const tk=e.target.value;e.target.value="";const L=selTas
   L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k]);x.t.skipped=false;S.tasks[tk].push(x.t)});
   SEL.clear();save();render()};
 $("bDel").onclick=()=>{const L=selTasks();if(!L.length)return;snap("Deleted "+L.length+" task"+(L.length>1?"s":""));
-  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);delete S.done[x.k][x.t.id]});SEL.clear();save();render()};
+  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k])});SEL.clear();save();render()};
 $("bClr").onclick=()=>{SEL.clear();render()};
 $("q").oninput=e=>{Q=e.target.value.trim().toLowerCase();render()};
 $("bell").onclick=async()=>{if(ROOT.notif){ROOT.notif=false}else{
