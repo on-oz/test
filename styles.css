@@ -147,10 +147,10 @@ li.just .dc{animation:chkpop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes chkpop{0%{transform:scale(.7)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){section.tk,.tk .bar i,li.just,li.just .dc{animation:none}}
 
-/* --- header menu (☰ is only shown on phones; on larger screens the buttons sit in the header as before) --- */
+/* --- header menu (☰ is shown on narrower browser windows; wider screens show the full toolbar) --- */
 .tb{display:contents}
 .mnu{display:none}
-@media (max-width:1000px){
+@media (max-width:1600px){
   body header,body.compact header{flex-wrap:nowrap;gap:8px;padding:6px 12px}
   body h1,body.compact h1{font-size:16px;white-space:nowrap;flex:none}
   .tools{flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:6px}
@@ -160,7 +160,7 @@ li.just .dc{animation:chkpop .5s cubic-bezier(.3,1.6,.5,1)}
   header.open .tb{display:grid}
   .tb button{padding:9px 10px}
 }
-@media (min-width:641px) and (max-width:1000px){.tb{left:auto;width:min(100%,520px)}}
+@media (min-width:641px) and (max-width:1600px){.tb{left:auto;width:min(100%,520px)}}
 @media (max-width:400px){.ttl{display:none}}
 
 /* Completion celebration and mobile swipe feedback */
