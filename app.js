@@ -26,7 +26,7 @@ const KEY="rschecklist-v2";
 let S,ROOT,RS=[],editK,DRAG,POP,TICK=null,Q="",UNDO=null,UT,REM=0,PM=null;const SEL=new Set();
 const rankOf=(k,t)=>(ROOT.doneLast&&(S.done[k][t.id]||t.skipped)?2:0)+(t.pinned?0:1);
 const uid=()=>Math.random().toString(36).slice(2,9);
-function defaultSubs(name){return (SHOP_SUBS[name]||[]).map(x=>({id:uid(),name:x[0],note:x[1]||"",wiki:autoWiki(x[0])}))}
+function defaultSubs(name){return (SHOP_SUBS[name]||[]).map(x=>({id:uid(),name:x[0],note:x[1]||""}))}
 function subs(t){return Array.isArray(t.subs)?t.subs:[]}
 function subCount(t,d){return subs(t).filter(s=>d[s.id]).length}
 function setParent(t,d,on){for(const s of subs(t)){if(on)d[s.id]=true;else delete d[s.id]}if(on)d[t.id]=true;else delete d[t.id]}
@@ -38,7 +38,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
   else ROOT={current:"p1",profiles:{p1:{name:"Main",data:(o&&o.tasks&&o.done)?o:fresh()}}};
   pick()}
 function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{};S.collapsed=S.collapsed||{};S.streak=S.streak||{};S.autoCol=S.autoCol||{};S.fullSeen=S.fullSeen||{};
-  for(const k in S.tasks)S.tasks[k].forEach(t=>{if(t.subs===undefined){t.subs=defaultSubs(t.name);t.autoSub=true;if(S.done[k][t.id])setParent(t,S.done[k],true)}if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
+  for(const k in S.tasks)S.tasks[k].forEach(t=>{if(t.subs===undefined){t.subs=defaultSubs(t.name);t.autoSub=true;if(S.done[k][t.id])setParent(t,S.done[k],true)}for(const sub of subs(t))delete sub.wiki;if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
 function checkResets(){const n=new Date();let ch=false;
@@ -168,12 +168,15 @@ function render(){
       li.ondragleave=()=>li.classList.remove("over");
       li.ondrop=e=>{e.preventDefault();e.stopPropagation();li.classList.remove("over");if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,t.id)}};
       if(subs(t).length){
+        const expanded=!!t.subOpen||!!Q;
         const toggle=document.createElement("button");toggle.type="button";toggle.className="subtoggle";
-        const expanded=!!t.subOpen||!!Q;toggle.textContent=(expanded?"▾ ":"▸ ")+subCount(t,done)+"/"+subs(t).length;toggle.setAttribute("aria-expanded",String(expanded));toggle.onclick=()=>{t.subOpen=!expanded;save();render()};li.querySelector(".n").appendChild(toggle);
+        toggle.setAttribute("aria-expanded",String(expanded));toggle.innerHTML=`<span class="subname">${esc(t.name)}</span> <span class="subcount">${subCount(t,done)}/${subs(t).length}</span> <span class="subchevron" aria-hidden="true">${expanded?"▾":"▸"}</span>`;
+        toggle.onclick=()=>{t.subOpen=!expanded;save();render()};
+        const title=li.querySelector(".n>b");title.replaceChildren(toggle);
+        if(t.url){const link=document.createElement("a");link.href=t.url;link.target="_blank";link.rel="noopener";link.className="subparentlink";link.textContent="↗";link.title="Open entry link";link.setAttribute("aria-label","Open entry link");title.appendChild(link)}
         const panel=document.createElement("div");panel.className="subpanel";panel.hidden=!expanded;
-        const bar=document.createElement("div");bar.className="bar";bar.innerHTML=`<i style="width:${subCount(t,done)/subs(t).length*100}%"></i>`;panel.appendChild(bar);
-        for(const s of subs(t)){const row=document.createElement("div");row.className="subitem";row.innerHTML=`<label><input type="checkbox" ${done[s.id]?"checked":""} ${sk?"disabled":""}><span>${esc(s.name)}${s.note?`<small>${esc(s.note)}</small>`:""}</span></label>${wikiBtn(s)}`;
-          row.querySelector("input").onchange=e=>{snap("Subtask updated");const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(e.target.checked)done[s.id]=true;else delete done[s.id];if(subCount(t,done)===subs(t).length&&t.autoSub!==false)done[t.id]=true;else if(subCount(t,done)<subs(t).length)delete done[t.id];if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;save();render()};panel.appendChild(row)}
+        for(const sub of subs(t)){const row=document.createElement("button");row.type="button";row.className="subitem";row.disabled=sk;row.setAttribute("aria-pressed",String(!!done[sub.id]));row.innerHTML=`<span>${esc(sub.name)}</span>${sub.note?`<small>${esc(sub.note)}</small>`:""}`;
+          row.onclick=()=>{snap("Subtask updated");const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(done[sub.id])delete done[sub.id];else done[sub.id]=true;if(subCount(t,done)===subs(t).length&&t.autoSub!==false)done[t.id]=true;else if(subCount(t,done)<subs(t).length)delete done[t.id];if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;save();render();if(row.isConnected===false){const next=document.querySelector(`[data-sub-id="${CSS.escape(sub.id)}"]`);if(next&&!next.closest("[hidden]"))next.focus({preventScroll:true})}};row.dataset.subId=sub.id;panel.appendChild(row)}
         li.querySelector(".n").appendChild(panel);panel.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});panel.addEventListener("dragstart",e=>e.preventDefault());
       }ul.appendChild(li)});
     sec.querySelector("[data-reset]").onclick=()=>{snap("List reset");S.done[k]={};save();render()};
@@ -198,11 +201,11 @@ function tick(){
 
 const $=id=>document.getElementById(id);
 let editing=null,adding=false,draftSubs=[];
-function drawSubs(){const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><input type="text" placeholder="Wiki link (optional)" aria-label="Subtask Wiki link" value="${esc(s.wiki||"")}"><div class="row"><button type="button" data-up>↑</button><button type="button" data-down>↓</button><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note","wiki"].forEach((k,j)=>inputs[j].oninput=()=>s[k]=inputs[j].value);row.querySelector("[data-up]").disabled=i===0;row.querySelector("[data-down]").disabled=i===draftSubs.length-1;const move=j=>{[draftSubs[i],draftSubs[j]]=[draftSubs[j],draftSubs[i]];drawSubs()};row.querySelector("[data-up]").onclick=()=>move(i-1);row.querySelector("[data-down]").onclick=()=>move(i+1);row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
+function drawSubs(){const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><div class="row"><button type="button" data-up>↑</button><button type="button" data-down>↓</button><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note"].forEach((k,j)=>inputs[j].oninput=()=>s[k]=inputs[j].value);row.querySelector("[data-up]").disabled=i===0;row.querySelector("[data-down]").disabled=i===draftSubs.length-1;const move=j=>{[draftSubs[i],draftSubs[j]]=[draftSubs[j],draftSubs[i]];drawSubs()};row.querySelector("[data-up]").onclick=()=>move(i-1);row.querySelector("[data-down]").onclick=()=>move(i+1);row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
 $("eMulti").onchange=()=>{if($("eMulti").checked&&!draftSubs.length)draftSubs.push({id:uid(),name:""});drawSubs()};
 $("subAdd").onclick=()=>{draftSubs.push({id:uid(),name:""});drawSubs()};
 function openEdit(k,t,isNew=false){editing=t;editK=k;adding=isNew;$("entryTitle").textContent=adding?"Add entry":"Edit task";draftSubs=subs(t).map(s=>({...s}));$("eMulti").checked=!!draftSubs.length;$("eAuto").checked=t.autoSub!==false;drawSubs();$("eN").value=t.name;$("eU").value=t.url||"";$("eT").value=t.note||"";$("eW").value=t.wiki||"";$("eL").value=k;$("dlgE").showModal()}
-$("fE").onsubmit=e=>{const n=$("eN").value.trim();if(!editing||!n){e.preventDefault();return}const next=$("eMulti").checked?draftSubs.filter(s=>s.name.trim()).map(s=>({...s,name:s.name.trim(),note:(s.note||"").trim(),wiki:fixUrl((s.wiki||"").trim())})):[];if($("eMulti").checked&&!next.length){e.preventDefault();alert("Add at least one named subtask.");return}const d=S.done[editK],wasDone=!!d[editing.id],old=subs(editing);snap(adding?"Entry added":"Entry edited");for(const s of old)if(!next.some(x=>x.id===s.id))delete d[s.id];editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());editing.subs=next;editing.autoSub=$("eAuto").checked;if(!old.length&&wasDone)setParent(editing,d,true);else if(next.length){if(subCount(editing,d)<next.length)delete d[editing.id];else if(editing.autoSub)d[editing.id]=true}const nk=$("eL").value;if(adding){S.tasks[nk].push(editing);save();render()}else if(nk!==editK)moveTask(editK,editing.id,nk,null);else{save();render()}};
+$("fE").onsubmit=e=>{const n=$("eN").value.trim();if(!editing||!n){e.preventDefault();return}const next=$("eMulti").checked?draftSubs.filter(s=>s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),note:(s.note||"").trim()})):[];if($("eMulti").checked&&!next.length){e.preventDefault();alert("Add at least one named subtask.");return}const d=S.done[editK],wasDone=!!d[editing.id],old=subs(editing);snap(adding?"Entry added":"Entry edited");for(const s of old)if(!next.some(x=>x.id===s.id))delete d[s.id];editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());editing.subs=next;editing.autoSub=$("eAuto").checked;if(!old.length&&wasDone)setParent(editing,d,true);else if(next.length){if(subCount(editing,d)<next.length)delete d[editing.id];else if(editing.autoSub)d[editing.id]=true}const nk=$("eL").value;if(adding){S.tasks[nk].push(editing);save();render()}else if(nk!==editK)moveTask(editK,editing.id,nk,null);else{save();render()}};
 $("eC").onclick=()=>$("dlgE").close();
 $("eWa").onclick=()=>{const n=$("eN").value.trim();if(n)$("eW").value=autoWiki(n)};
 $("edit").onclick=()=>{const on=document.body.classList.toggle("edit");$("edit").classList.toggle("on",on);if(!on)SEL.clear();render()};
@@ -247,7 +250,7 @@ function cleanData(d){const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
   for(const k in CYCLES){const L=d.tasks[k]===undefined?[]:d.tasks[k];if(!Array.isArray(L))throw 0;
     d.tasks[k]=L.map(t=>{if(!obj(t)||typeof t.name!=="string"||!t.name.trim())throw 0;
       t.id=String(t.id||uid());t.url=fixUrl(String(t.url||""));t.note=String(t.note||"");
-      if(t.wiki!==undefined)t.wiki=fixUrl(String(t.wiki||""));if(t.subs!==undefined){if(!Array.isArray(t.subs))throw 0;t.subs=t.subs.map(s=>{if(!obj(s)||typeof s.name!=="string"||!s.name.trim())throw 0;return {id:String(s.id||uid()),name:s.name,note:String(s.note||""),wiki:fixUrl(String(s.wiki||""))}})}return t});
+      if(t.wiki!==undefined)t.wiki=fixUrl(String(t.wiki||""));if(t.subs!==undefined){if(!Array.isArray(t.subs))throw 0;t.subs=t.subs.map(s=>{if(!obj(s)||typeof s.name!=="string"||!s.name.trim())throw 0;return {id:String(s.id||uid()),name:s.name,note:String(s.note||"")}})}return t});
     d.done[k]=obj(d.done[k])?d.done[k]:{}}
   return d}
 $("go").onclick=()=>{if(!confirm("Importing this backup will replace your current checklist and progress. Continue?"))return;try{const o=parseImport($("imp").value);
