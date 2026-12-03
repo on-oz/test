@@ -257,3 +257,31 @@ body.searching li.hid>.n{opacity:.65}
 #dlgT #acRow #acCustom{appearance:none;-webkit-appearance:none;background:conic-gradient(#ff4545,#ffd447,#54d76b,#39d5ed,#5267ff,#d94bdf,#ff4545)!important;cursor:pointer}
 #dlgT #acCustom::-webkit-color-swatch{background:transparent!important;border:0}
 #dlgT #acCustom::-moz-color-swatch{background:transparent!important;border:0}
+
+/* Responsive navigation shell */
+body.compact #hdr{flex-wrap:nowrap;justify-content:flex-start;gap:12px;z-index:25}
+#hdr .mnu{display:block;flex:none;min-width:40px}
+#hdr .tools{flex:1;min-width:0;flex-wrap:nowrap;justify-content:flex-end}
+#hdr #q{max-width:560px;flex:1;min-width:0}
+#hdr #edit{flex:none;white-space:nowrap}
+#layout{display:flex;align-items:flex-start;min-height:calc(100dvh - 66px)}
+#workspace{flex:1;min-width:0}
+#tb.sidebar{position:sticky;top:64px;display:flex;flex-direction:column;gap:15px;flex:0 0 64px;width:64px;min-height:calc(100dvh - 64px);max-height:calc(100dvh - 64px);overflow:auto;padding:12px 8px;background:var(--card);border-right:1px solid var(--line);z-index:20;box-shadow:none;border-radius:0}
+body.nav-expanded #tb.sidebar{width:224px;flex-basis:224px;padding:16px 12px}
+.sidegroup{display:flex;flex-direction:column;gap:5px;border-bottom:1px solid var(--line);padding-bottom:12px}.sidegroup:last-child{border:0}.sidebottom{margin-top:auto}
+.sideheading{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 8px}
+#tb.sidebar button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:38px!important;padding:7px 9px;background:transparent;border-color:transparent;white-space:nowrap;overflow:hidden;font-size:13px}
+#tb.sidebar button[hidden]{display:none!important}.sideicon{font-size:18px;line-height:1;width:22px;flex:none;text-align:center;color:var(--muted)}
+#tb.sidebar button.on .sideicon{color:var(--accent)}.sidelabel{overflow:hidden;text-overflow:ellipsis}
+body:not(.nav-expanded) .sidebar .sidelabel,body:not(.nav-expanded) .sidebar .sideheading,body:not(.nav-expanded) #cloudStatus{display:none}
+body:not(.nav-expanded) #tb.sidebar button{justify-content:center;padding:7px 0}
+body:not(.nav-expanded) #cloudAuthBtn{font-size:0!important}body:not(.nav-expanded) #cloudAuthBtn::before{content:'☁';font-size:19px}
+#cloudStatus{white-space:normal;overflow-wrap:anywhere;padding:0 9px;align-self:flex-start}
+#app section[hidden]{display:none!important}#sideBackdrop[hidden]{display:none}
+@media(max-width:700px){
+ body.compact #hdr{gap:7px;padding:8px 10px}#hdr .ttl{display:none}#hdr .brand-icon{width:27px;height:27px}#hdr #q{padding:7px 8px}#hdr #edit{padding:6px 9px}
+ #tb.sidebar,body.nav-expanded #tb.sidebar{position:fixed;top:0;bottom:0;left:0;width:min(280px,85vw);max-height:100dvh;min-height:0;padding:18px 14px;z-index:28;transform:translateX(-105%);transition:transform .2s ease;visibility:hidden}
+ body.nav-expanded #tb.sidebar{transform:translateX(0);visibility:visible}
+ #sideBackdrop{position:fixed;inset:0;background:#0009;z-index:27}
+}
+@media(prefers-reduced-motion:reduce){#tb.sidebar{transition:none!important}}

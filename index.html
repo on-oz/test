@@ -15,21 +15,37 @@
 </head>
 <body class="compact">
 <header id="hdr">
+  <button id="mnu" class="mnu" title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="tb">☰</button>
   <h1><img class="brand-icon" src="icon-192.png" alt=""> <span class="ttl">RS Checklist</span></h1>
-  <div class="tools">
-    <input type="text" id="q" placeholder="🔍 Search tasks…"><button id="mnu" class="mnu" title="Menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="tb">☰</button>
-    <div class="tb" id="tb">
-      <button id="pbtn" title="Switch, add, rename or delete characters" aria-haspopup="true" aria-expanded="false">👤 <span id="pname"></span> ▾</button><button id="bell" title="Notify me when lists reset">🔔</button><button id="edit">✎ Edit</button>
-      <button id="vbtn" title="Filter completed tasks and choose which row buttons show" aria-haspopup="true" aria-expanded="false">⚙ Filter ▾</button>
-      <button id="theme" title="Theme and accent colour">◐ Theme</button>
-      <button id="io" title="Export or restore a local checklist backup">↕ Backup &amp; Restore</button>
-      <button id="inst" title="Add this checklist to your home screen" hidden>📲 Add to Home Screen</button>
-      <button id="cloudAuthBtn" title="Sign in with Discord and sync this checklist">☁ Connect Discord</button><span id="cloudStatus" role="status">Local only</span>
-    </div>
-  </div>
+  <div class="tools"><input type="search" id="q" placeholder="Search tasks…" aria-label="Search tasks"><button id="edit">✎ Edit</button></div>
 </header>
-<main id="app"></main>
-<footer>Copyright © <span id="yr">2026</span> · Made by Onoz</footer>
+<div id="layout">
+  <aside id="tb" class="sidebar" aria-label="Checklist controls">
+    <div class="sidegroup"><div class="sideheading">Character</div>
+      <button id="pbtn" title="Manage characters" aria-label="Manage characters" aria-haspopup="true" aria-expanded="false"><span class="sideicon">♙</span><span class="sidelabel" id="pname"></span></button>
+    </div>
+    <div class="sidegroup"><div class="sideheading">View</div>
+      <button data-view="all" title="All entries"><span class="sideicon">▦</span><span class="sidelabel">All entries</span></button>
+      <button data-view="daily" title="Dailies"><span class="sideicon">☀</span><span class="sidelabel">Dailies</span></button>
+      <button data-view="weekly" title="Weeklies"><span class="sideicon">▤</span><span class="sidelabel">Weeklies</span></button>
+      <button data-view="monthly" title="Monthlies"><span class="sideicon">▣</span><span class="sidelabel">Monthlies</span></button>
+    </div>
+    <div class="sidegroup"><div class="sideheading">Filters</div>
+      <button id="sideHidden" title="Show hidden entries" aria-pressed="false"><span class="sideicon">◉</span><span class="sidelabel">Show hidden</span></button>
+      <button id="sideDone" title="Hide completed entries" aria-pressed="false"><span class="sideicon">✓</span><span class="sidelabel">Hide completed</span></button>
+      <button id="vbtn" title="More filters and row controls" aria-haspopup="true" aria-expanded="false"><span class="sideicon">⚙</span><span class="sidelabel">More filters</span></button>
+    </div>
+    <div class="sidegroup sidebottom"><div class="sideheading">Settings</div>
+      <button id="bell" title="Reset notifications" aria-label="Reset notifications"><span class="sideicon">♧</span><span class="sidelabel">Notifications</span></button>
+      <button id="theme" title="Theme and accent colour"><span class="sideicon">◐</span><span class="sidelabel">Theme</span></button>
+      <button id="io" title="Backup & Restore"><span class="sideicon">↕</span><span class="sidelabel">Backup &amp; Restore</span></button>
+      <button id="inst" title="Add to Home Screen" hidden><span class="sideicon">＋</span><span class="sidelabel">Install app</span></button>
+      <button id="cloudAuthBtn" title="Connect Discord">☁ Connect Discord</button><span id="cloudStatus" role="status">Local only</span>
+    </div>
+  </aside>
+  <div id="sideBackdrop" hidden></div>
+  <div id="workspace"><main id="app"></main><footer>Copyright © <span id="yr">2026</span> · Made by Onoz</footer></div>
+</div>
 
 <dialog id="dlgE"><form id="fE" method="dialog">
   <b id="entryTitle">Edit task</b>
