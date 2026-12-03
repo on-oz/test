@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RS Checklist</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RS Checklist">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="hdr">
+  <h1>⏱ <span class="ttl">RS Checklist</span></h1>
+  <div class="tools">
+    <input type="text" id="q" placeholder="🔍 Search tasks…"><button id="mnu" class="mnu" title="Menu" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="tb">☰</button>
+    <div class="tb" id="tb">
+      <button id="pbtn" title="Switch, add, rename or delete characters" aria-haspopup="true" aria-expanded="false">👤 <span id="pname"></span> ▾</button><button id="bell" title="Notify me when lists reset">🔔</button><button id="edit">✎ Edit</button>
+      <button id="compact" title="Toggle compact layout">⊟ Compact</button>
+      <button id="vbtn" title="Filter completed tasks and choose which row buttons show" aria-haspopup="true" aria-expanded="false">⚙ Filter ▾</button>
+      <button id="theme" title="Theme and accent colour">◐ Theme</button>
+      <button id="inst" title="Add this checklist to your home screen" hidden>📲 Add to Home Screen</button>
+      <button id="cloudAuthBtn" title="Sign in with Discord and sync this checklist">☁ Connect Discord</button><span id="cloudStatus" role="status">Local only</span>
+      <button id="io" title="Export or restore a local checklist backup">↕ Backup &amp; Restore</button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Copyright © <span id="yr">2026</span> · Made by Onoz</footer>
+
+<dialog id="dlgE"><form id="fE" method="dialog">
+  <b>Edit task</b>
+  <label>Name</label><input type="text" id="eN" required>
+  <label>Link (optional)</label><input type="text" id="eU">
+  <label>List</label><select id="eL"><option value="daily">Dailies</option><option value="weekly">Weeklies</option><option value="monthly">Monthlies</option></select>
+  <label>Wiki link (leave blank for no wiki icon)</label><input type="text" id="eW" placeholder="https://runescape.wiki/w/…">
+  <div class="row"><button type="button" id="eWa">Use wiki search for this name</button></div>
+  <label>Notes (optional)</label><textarea id="eT"></textarea>
+  <div class="row"><button type="submit">Save</button><button type="button" id="eC">Cancel</button></div>
+</form></dialog>
+
+<dialog id="dlg">
+  <div id="exBox">
+    <b>Export backup</b>
+    <p>Save a copy of your checklist and progress as a compact code or readable JSON.</p>
+    <div class="row" style="margin-bottom:8px"><button data-fmt="code">Code</button><button data-fmt="json">JSON</button></div>
+    <textarea id="tok" readonly aria-label="Exported data"></textarea>
+    <div class="row"><button id="copy">Copy</button><button id="dl">Download file</button></div>
+  </div>
+  <div id="imBox">
+    <b>Import backup</b>
+    <p>Paste a backup code or JSON, or choose a file. Importing replaces your current checklist and syncs the imported data to your cloud account if connected.</p>
+    <textarea id="imp" aria-label="Data to import"></textarea>
+    <div class="row" style="margin-bottom:8px"><button type="button" id="pick">Choose file…</button><input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <p id="err" style="color:#e57373;display:none">That doesn’t look right. Check the code, JSON or file and try again.</p>
+    <div class="row"><button id="go">Import</button><button id="defs">Reset to defaults</button></div>
+  </div>
+  <div class="row"><button id="close">Close</button></div>
+</dialog>
+
+<dialog id="dlgT">
+  <b>Theme</b>
+  <div class="row" id="thRow"><button data-th="dark">Dark</button><button data-th="light">Light</button><button data-th="auto">System</button></div>
+  <p style="margin:14px 0 4px"><b>Accent colour</b></p>
+  <div class="row" id="acRow"></div>
+  <div class="row"><button id="tClose">Done</button></div>
+</dialog>
+<dialog id="dlgP"><form id="fP" method="dialog">
+  <b id="pTitle">New character</b>
+  <label>Name</label><input type="text" id="pN" required maxlength="40">
+  <div class="row"><button type="submit">Save</button><button type="button" id="pC">Cancel</button></div>
+</form></dialog>
+<dialog id="dlgI">
+  <b>Add to Home Screen</b>
+  <p id="iText" style="white-space:pre-line"></p>
+  <div class="row"><button id="iClose">Close</button></div>
+</dialog>
+<div id="pmenu" class="cmenu" hidden></div>
+<div id="vmenu" class="cmenu" role="group" aria-label="Filter and view options" hidden>
+  <div class="mh">Completed tasks</div>
+  <label class="opt"><input type="checkbox" id="hdone"> Hide done</label>
+  <label class="opt"><input type="checkbox" id="dlast"> Move done to bottom</label>
+  <div class="mh sep">Show row buttons</div>
+  <div id="btnOpts"></div>
+  <div class="hint">Edit mode always shows every button.</div>
+</div>
+<div id="bulk" role="toolbar" aria-label="Bulk actions">
+  <span id="bcnt"></span>
+  <button data-b="pinned">Pin</button><button data-b="skipped">Skip today</button><button data-b="hidden">Hide</button>
+  <select id="bmove" aria-label="Move selected tasks to another list"><option value="">Move to…</option><option value="daily">Dailies</option><option value="weekly">Weeklies</option><option value="monthly">Monthlies</option></select>
+  <button id="bDel" class="danger">Delete</button><button id="bClr">Clear</button>
+</div>
+<div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script src="defaults.js"></script>
+<script src="app.js"></script>
+<script type="module" src="cloud.js"></script>
+
+</body>
+</html>
