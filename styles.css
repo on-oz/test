@@ -285,3 +285,9 @@ body:not(.nav-expanded) #cloudAuthBtn{font-size:0!important}body:not(.nav-expand
  #sideBackdrop{position:fixed;inset:0;background:#0009;z-index:27}
 }
 @media(prefers-reduced-motion:reduce){#tb.sidebar{transition:none!important}}
+
+/* Character-specific external profile link. */
+#tb.sidebar .side-link{box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:7px 9px;border:1px solid transparent;border-radius:8px;color:var(--text);text-decoration:none;font-size:13px;white-space:nowrap;overflow:hidden}
+#tb.sidebar .side-link:hover{background:var(--surface);border-color:var(--line);color:var(--accent)}
+#tb.sidebar .side-link:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+body:not(.nav-expanded) #tb.sidebar .side-link{justify-content:center;padding:7px 0}

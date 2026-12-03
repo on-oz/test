@@ -255,7 +255,10 @@ function notify(m){if(!(ROOT.notif&&"Notification" in window&&Notification.permi
   const plain=()=>{try{new Notification("RS Checklist",{body:m})}catch(e){}};
   if(!("serviceWorker" in navigator)){plain();return}
   navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("RS Checklist",{body:m,icon:"icon-192.png"}):plain()).catch(plain)}
+function runePixelsUrl(name){return "https://runepixels.com/players/"+encodeURIComponent(String(name).trim().toLowerCase())+"/skills"}
 function fillProf(){
+  const rp=$("runePixels"),name=ROOT.profiles[ROOT.current].name;
+  rp.href=runePixelsUrl(name);rp.title="View "+name+" on RunePixels (opens in new tab)";rp.setAttribute("aria-label",rp.title);
   $("pname").textContent=ROOT.profiles[ROOT.current].name;$("bell").classList.toggle("on",!!ROOT.notif);
   const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1;m.innerHTML='<div class="mh">Characters</div>';
   ids.forEach(id=>{const p=ROOT.profiles[id],cur=id===ROOT.current,r=document.createElement("div");r.className="mi"+(cur?" cur":"");
