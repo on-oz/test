@@ -17,7 +17,7 @@
 <header id="hdr">
   <button id="mnu" class="mnu" title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="tb">☰</button>
   <h1><img class="brand-icon" src="icon-192.png" alt=""> <span class="ttl">RS Checklist</span></h1>
-  <div class="tools"><input type="search" id="q" placeholder="Search tasks…" aria-label="Search tasks"><button id="edit">✎ Edit</button></div>
+  <div class="tools"><div class="searchwrap"><input type="search" id="q" placeholder="Search tasks…" aria-label="Search tasks"><button id="clearSearch" type="button" title="Clear search" aria-label="Clear search" hidden>×</button></div><button id="edit" type="button" aria-pressed="false" title="Manage all checklist entries"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="manageIcon" d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg><span id="manageLabel">Manage entries</span></button></div>
 </header>
 <div id="layout">
   <aside id="tb" class="sidebar" aria-label="Checklist controls">
@@ -51,11 +51,12 @@
       <button id="theme" title="Theme and accent colour"><span class="sideicon">◐</span><span class="sidelabel">Theme</span></button>
       <button id="io" title="Backup & Restore"><span class="sideicon">↕</span><span class="sidelabel">Backup &amp; Restore</span></button>
       <button id="inst" title="Add to Home Screen" hidden><span class="sideicon">＋</span><span class="sidelabel">Install app</span></button>
-      <button id="cloudAuthBtn" title="Connect Discord" aria-label="Connect Discord"><span class="sideicon" aria-hidden="true">☁</span><span class="sidelabel" id="cloudAuthLabel">Connect Discord</span></button><span id="cloudStatus" role="status">Local only</span>
+      <div class="account-card" id="accountCard"><div id="accountIdentity" hidden><span class="account-avatar" id="accountInitial"></span><strong id="accountName"></strong></div><button id="cloudAuthBtn" title="Connect Discord" aria-label="Connect Discord"><span class="sideicon" aria-hidden="true">☁</span><span class="sidelabel" id="cloudAuthLabel">Connect Discord</span></button><span id="cloudStatus" role="status">Local only</span></div>
     </div>
+    <div class="sidebar-credit">Made by <strong>Onoz</strong></div>
   </aside>
   <div id="sideBackdrop" hidden></div>
-  <div id="workspace"><main id="app"></main><footer>Copyright © <span id="yr">2026</span> · Made by Onoz</footer></div>
+  <div id="workspace"><div id="manageStatus" role="status" hidden>Editing all checklist sections</div><div id="overview" hidden></div><main id="app"></main></div>
 </div>
 
 <dialog id="dlgE"><form id="fE" method="dialog">
@@ -98,8 +99,8 @@
 </dialog>
 <dialog id="dlgP"><form id="fP" method="dialog">
   <b id="pTitle">New character</b>
-  <label>Name</label><input type="text" id="pN" required maxlength="40">
-  <div class="row"><button type="submit">Save</button><button type="button" id="pC">Cancel</button></div>
+  <p id="pHint"></p><label for="pN">Character name</label><input type="text" id="pN" required maxlength="40"><fieldset id="pStart"><legend>Starting checklist</legend><label><input type="radio" name="start" value="default" checked> Use default entries</label><label><input type="radio" name="start" value="copy"> Copy current character’s entries</label><label><input type="radio" name="start" value="empty"> Start with an empty checklist</label></fieldset>
+  <div class="row"><button type="button" id="pC">Cancel</button><button type="submit" id="pSave">Save</button></div>
 </form></dialog>
 <dialog id="dlgI">
   <b>Add to Home Screen</b>
@@ -111,7 +112,7 @@
 <div id="vmenu" class="cmenu" role="group" aria-label="Filter and view options" hidden>
   <div class="mh">Completed tasks</div>
   <label class="opt"><input type="checkbox" id="dlast"> Move done to bottom</label>
-  <div class="mh sep">Show row buttons</div>
+  <div class="mh sep">Display</div><label class="opt"><input type="checkbox" id="overviewToggle"> Show progress overview</label><div class="mh sep">Show row buttons</div>
   <div id="btnOpts"></div>
   <div class="hint">Edit mode shows the remaining row controls.</div>
 </div>
@@ -121,7 +122,7 @@
   <select id="bmove" aria-label="Move selected tasks to another list"><option value="">Move to…</option><option value="daily">Dailies</option><option value="weekly">Weeklies</option><option value="monthly">Monthlies</option></select>
   <button id="bDel" class="danger">Delete</button><button id="bClr">Clear</button>
 </div>
-<div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<dialog id="dlgConfirm"><form method="dialog"><b id="confirmTitle">Confirm action</b><p id="confirmText"></p><div class="row"><button value="cancel" autofocus>Cancel</button><button id="confirmYes" value="yes">Continue</button></div></form></dialog><div id="notice" role="status" aria-live="polite" hidden></div><div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo">Undo</button></div>
 
 <script src="defaults.js"></script>
 <script src="app.js"></script>

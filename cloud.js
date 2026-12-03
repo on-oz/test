@@ -7,10 +7,12 @@ const configured = SUPABASE_URL.includes("YOUR_PROJECT_REF") === false &&
   SUPABASE_PUBLISHABLE_KEY !== "YOUR_SUPABASE_PUBLISHABLE_KEY";
 let supabase = null, activeUser = null, saveTimer = null, loadedUser = null, syncing = false, syncReady = false;
 
-function status(message) { statusEl.textContent = message; }
+function status(message) { statusEl.textContent = message.replace(/^☁ /, ""); statusEl.dataset.state=/failed|error|offline|could not/i.test(message)?"error":/synced|loaded|backed up/i.test(message)?"ok":"pending"; }
 function localSnapshot() { return window.RSChecklist.getRoot(); }
 function showAccount(user) {
   activeUser = user || null;
+  const name=user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "Discord user";
+  document.getElementById("accountIdentity").hidden=!user;document.getElementById("accountName").textContent=name;document.getElementById("accountInitial").textContent=name.charAt(0).toUpperCase();
   if (!user) syncReady = false;
   const label = user ? "Sign out" : "Connect Discord";
   document.getElementById("cloudAuthLabel").textContent = label;
@@ -33,7 +35,7 @@ async function loadOrMigrate(user) {
   status("☁ Checking cloud data…");
   const { data, error } = await supabase.from(TABLE)
     .select("data, updated_at").eq("user_id", user.id).maybeSingle();
-  if (error) { loadedUser = null; status("Cloud error — local data safe"); console.error(error); alert("Could not load your cloud checklist: " + error.message); return; }
+  if (error) { loadedUser = null; status("Cloud error — local data safe"); console.error(error); window.rsNotice("Could not load your cloud checklist: " + error.message); return; }
   if (data?.data) {
     // Preserve the browser's copy 
     try { localStorage.setItem("rschecklist-v2.pre-cloud-backup", JSON.stringify(localSnapshot())); } catch (_) {}
@@ -56,11 +58,11 @@ async function handleSession(session) {
   if (!user) { loadedUser = null; status("Local only · not signed in"); return; }
   if (loadedUser === user.id) return;
   try { await loadOrMigrate(user); }
-  catch (e) { loadedUser = null; status("Sync failed — local data safe"); console.error(e); alert("Cloud sync failed: " + e.message); }
+  catch (e) { loadedUser = null; status("Sync failed — local data safe"); console.error(e); window.rsNotice("Cloud sync failed: " + e.message); }
 }
 
 if (!configured) {
-  btn.addEventListener("click", () => alert("Database not synced."));
+  btn.addEventListener("click", () => window.rsNotice("Database not synced."));
   status("Set up cloud to enable sync");
 } else {
   supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -79,7 +81,7 @@ if (!configured) {
         });
         if (error) throw error;
       }
-    } catch (e) { status("Sign-in error"); alert("Discord sign-in failed: " + e.message); }
+    } catch (e) { status("Sign-in error"); window.rsNotice("Discord sign-in failed: " + e.message); }
     finally { btn.disabled = false; }
   });
   supabase.auth.onAuthStateChange((_event, session) => {
@@ -92,6 +94,7 @@ if (!configured) {
   window.addEventListener("rschecklist:save", () => {
     if (!activeUser || !syncReady || syncing) return;
     clearTimeout(saveTimer);
+    status("Saving changes…");
     saveTimer = setTimeout(async () => {
       try { await uploadCurrent(activeUser.id); }
       catch (e) { status("Sync failed · changes saved locally"); console.error(e); }
