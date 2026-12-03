@@ -117,6 +117,7 @@ function bindSwipe(li,onRight,onLeft){
 function render(){
   document.body.classList.add("compact");
   syncView();REM=0;
+  const editMode=document.body.classList.contains("edit");
   const app=document.getElementById("app");app.innerHTML="";
   for(const k in CYCLES){
     const sec=document.createElement("section");
@@ -133,22 +134,22 @@ function render(){
     sec.innerHTML=`<div class="head"><h2 class="h2c" title="Click to collapse / expand">${CYCLES[k].title}</h2><span class="timer" data-k="${k}"></span></div>
       <div class="sub">${cnt===vis.length&&vis.length?"🎉 All done":cnt+"/"+vis.length+" done"}${skn?" · "+skn+" skipped":""}${stkT} · Resets ${resetLabel(k)}</div>
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><ul></ul>
-      <div class="row"><button data-all ${vis.length?"":"disabled"}>${vis.length&&cnt===vis.length?"↶ Unmark all":"✓ Mark all"}</button><button class="ed" data-sel>☑ Select all</button>${hn?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div>
+      <div class="row"><button data-all ${vis.length?"":"disabled"}>${vis.length&&cnt===vis.length?"↶ Unmark all":"✓ Mark all"}</button><button class="ed" data-sel>☑ Select all</button>${hn&&!editMode?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div>
       <div class="add"><button type="button" data-new>＋ Add Entry</button></div>`;
     if(S.collapsed[k])sec.classList.add("col");
     sec.querySelector(".h2c").onclick=()=>{S.collapsed[k]=!S.collapsed[k];S.autoCol[k]=false;save();render()};
     const ul=sec.querySelector("ul");if(vis.length&&cnt===vis.length)sec.classList.add("full");if(POP===k&&vis.length&&cnt===vis.length){sec.classList.add("pop");celebrate(sec)}
     if(TICK&&TICK.k===k){sec.classList.add("tk");const bi=sec.querySelector(".bar i");if(bi)bi.style.setProperty("--from",(vis.length?Math.max(0,cnt-1)/vis.length*100:0)+"%")}
     all.map((t,i)=>[t,i]).sort((a,b)=>rankOf(k,a[0])-rankOf(k,b[0])||a[1]-b[1]).map(x=>x[0]).forEach(t=>{
-      if(t.hidden&&!show)return;
-      if(ROOT.hideDone&&done[t.id]&&!t.skipped&&!Q)return;
+      if(t.hidden&&!show&&!editMode)return;
+      if(ROOT.hideDone&&done[t.id]&&!t.skipped&&!Q&&!editMode)return;
       if(Q&&!(t.name+" "+(t.note||"")+" "+subs(t).map(s=>s.name+" "+(s.note||"")).join(" ")).toLowerCase().includes(Q))return;shown.push(t);
       const sk=!!t.skipped,isDone=!!done[t.id]&&!sk;
       const li=document.createElement("li");li.className=[isDone?"done":"",t.hidden?"hid":"",sk?"skp":"",t.pinned?"pinned":"",SEL.has(t.id)?"sel":""].filter(Boolean).join(" ");
       if(TICK&&TICK.id===t.id)li.classList.add("just");
       const label=t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.name)}</a>`:esc(t.name);
-      li.innerHTML=`<input type="checkbox" class="dc" aria-label="Done" ${isDone?"checked":""} ${sk?"disabled":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}</b>${sk?'<span class="tag">Skipped today</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
-        <button class="a ed en" title="Edit">✎</button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}">${t.hidden?EYE:EYEOFF}</button><button class="a ed del" title="Delete">✕</button>`;
+      li.innerHTML=`<input type="checkbox" class="dc" aria-label="Done" ${isDone?"checked":""} ${sk?"disabled":""}><input type="checkbox" class="sc" aria-label="Select" ${SEL.has(t.id)?"checked":""}><span class="n"><b${t.note?` title="${esc(t.note)}"`:""}>${label}</b>${t.hidden?'<span class="hidden-tag">Hidden</span>':""}${sk?'<span class="tag">Skipped today</span>':""}${t.note?`<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(t.note)}</span>`:""}</span>
+        <button class="a ed en" title="Edit">✎</button>${wikiBtn(t)}<button class="a hd" title="${t.hidden?"Unhide":"Hide"}" aria-label="${t.hidden?"Unhide entry":"Hide entry"}" aria-pressed="${!!t.hidden}">${t.hidden?EYEOFF:EYE}</button><button class="a ed del" title="Delete">✕</button>`;
       li.querySelector(".sc").onchange=e=>{if(e.target.checked)SEL.add(t.id);else SEL.delete(t.id);li.classList.toggle("sel",e.target.checked);updateBulk()};
       const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
       li.querySelector(".dc").onchange=e=>setDone(e.target.checked);
