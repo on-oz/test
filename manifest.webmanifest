@@ -8,19 +8,19 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "icon-192.webp",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/webp"
+      "type": "image/png"
     },
     {
-      "src": "icon-512.webp",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/webp"
+      "type": "image/png"
     },
     {
-      "src": "icon-maskable-512.webp",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ]

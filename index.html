@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RS Checklist</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.webp">
-<link rel="apple-touch-icon" href="apple-touch-icon.webp">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,23 +25,23 @@
       <button id="theme" title="Theme and accent colour">◐ Theme</button>
       <button id="inst" title="Add this checklist to your home screen" hidden>📲 Add to Home Screen</button>
       <button id="cloudAuthBtn" title="Sign in with Discord and sync this checklist">☁ Connect Discord</button><span id="cloudStatus" role="status">Local only</span>
-      <button id="achBtn">🏆 Achievements</button><button id="statsBtn">▥ Statistics</button><button id="io" title="Export or restore a local checklist backup">↕ Backup &amp; Restore</button>
+      <button id="io" title="Export or restore a local checklist backup">↕ Backup &amp; Restore</button>
     </div>
   </div>
 </header>
 <main id="app"></main>
 <footer>Copyright © <span id="yr">2026</span> · Made by Onoz</footer>
 
-<dialog id="dlgAch"><b>Achievements &amp; milestones</b><div id="achBody"></div><div class="row"><button id="achClose">Close</button></div></dialog>
-<dialog id="dlgStats"><b>Completion statistics</b><div id="statsBody"></div><div class="row"><button id="statsClose">Close</button></div></dialog>
 <dialog id="dlgE"><form id="fE" method="dialog">
-  <b>Edit task</b>
+  <b id="entryTitle">Edit task</b>
   <label>Name</label><input type="text" id="eN" required>
   <label>Link (optional)</label><input type="text" id="eU">
   <label>List</label><select id="eL"><option value="daily">Dailies</option><option value="weekly">Weeklies</option><option value="monthly">Monthlies</option></select>
   <label>Wiki link (leave blank for no wiki icon)</label><input type="text" id="eW" placeholder="https://runescape.wiki/w/…">
   <div class="row"><button type="button" id="eWa">Use wiki search for this name</button></div>
   <label>Notes (optional)</label><textarea id="eT"></textarea>
+  <label class="multioption"><input type="checkbox" id="eMulti"> Shop run / Multiple entries</label>
+  <div id="subFields" hidden><div id="subRows"></div><button type="button" id="subAdd">＋ Add subtask</button><label class="multioption"><input type="checkbox" id="eAuto" checked> Automatically complete parent</label></div>
   <div class="row"><button type="submit">Save</button><button type="button" id="eC">Cancel</button></div>
 </form></dialog>
 

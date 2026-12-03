@@ -26,15 +26,20 @@ const KEY="rschecklist-v2";
 let S,ROOT,RS=[],editK,DRAG,POP,TICK=null,Q="",UNDO=null,UT,REM=0,PM=null;const SEL=new Set();
 const rankOf=(k,t)=>(ROOT.doneLast&&(S.done[k][t.id]||t.skipped)?2:0)+(t.pinned?0:1);
 const uid=()=>Math.random().toString(36).slice(2,9);
+function defaultSubs(name){return (SHOP_SUBS[name]||[]).map(x=>({id:uid(),name:x[0],note:x[1]||"",wiki:autoWiki(x[0])}))}
+function subs(t){return Array.isArray(t.subs)?t.subs:[]}
+function subCount(t,d){return subs(t).filter(s=>d[s.id]).length}
+function setParent(t,d,on){for(const s of subs(t)){if(on)d[s.id]=true;else delete d[s.id]}if(on)d[t.id]=true;else delete d[t.id]}
+function clearTask(t,d){setParent(t,d,false)}
 function fresh(){const s={tasks:{},done:{},cycle:{},showHidden:{},collapsed:{}};
-  for(const k in DEFAULTS){s.tasks[k]=DEFAULTS[k].map(t=>({id:uid(),name:t.name,url:t.url||"",note:t.note||"",wiki:t.wiki!==undefined?t.wiki:autoWiki(t.name),hidden:false}));s.done[k]={};s.cycle[k]=0;s.showHidden[k]=false}return s}
+  for(const k in DEFAULTS){s.tasks[k]=DEFAULTS[k].map(t=>({id:uid(),name:t.name,url:t.url||"",note:t.note||"",wiki:t.wiki!==undefined?t.wiki:autoWiki(t.name),hidden:false,subs:defaultSubs(t.name),autoSub:true}));s.done[k]={};s.cycle[k]=0;s.showHidden[k]=false}return s}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&o.profiles&&o.profiles[o.current])ROOT=o;
   else ROOT={current:"p1",profiles:{p1:{name:"Main",data:(o&&o.tasks&&o.done)?o:fresh()}}};
   pick()}
 function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{};S.collapsed=S.collapsed||{};S.streak=S.streak||{};S.autoCol=S.autoCol||{};S.fullSeen=S.fullSeen||{};
-  for(const k in S.tasks)S.tasks[k].forEach(t=>{if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
-function save(){captureStats(S);try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
+  for(const k in S.tasks)S.tasks[k].forEach(t=>{if(t.subs===undefined){t.subs=defaultSubs(t.name);t.autoSub=true;if(S.done[k][t.id])setParent(t,S.done[k],true)}if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
 function checkResets(){const n=new Date();let ch=false;
   for(const k in CYCLES){const l=CYCLES[k].last(n);if((S.cycle[k]||0)<l){S.done[k]={};S.tasks[k].forEach(t=>{if(t.skipped)t.skipped=false});S.cycle[k]=l;ch=true;RS.push(CYCLES[k].title)}}
@@ -109,7 +114,6 @@ function bindSwipe(li,onRight,onLeft){
 }
 
 function render(){
-  captureStats(S);
   document.body.classList.toggle("compact",ROOT.compact!==false);
   $("compact").classList.toggle("on",ROOT.compact!==false);syncView();REM=0;
   const app=document.getElementById("app");app.innerHTML="";
@@ -129,7 +133,7 @@ function render(){
       <div class="sub">${cnt===vis.length&&vis.length?"🎉 All done":cnt+"/"+vis.length+" done"}${skn?" · "+skn+" skipped":""}${stkT} · Resets ${resetLabel(k)}</div>
       <div class="bar"><i style="width:${vis.length?cnt/vis.length*100:0}%"></i></div><ul></ul>
       <div class="row"><button data-reset>↺ Reset</button><button data-all>✓ Mark all</button><button class="ed" data-sel>☑ Select all</button>${hn?`<button data-sh class="${show?"on":""}">${show?"Hide":"Show"} hidden (${hn})</button>`:""}</div>
-      <form class="add"><input type="text" name="name" placeholder="New task…" required><input type="text" name="url" placeholder="Link (optional)"><input type="text" name="note" placeholder="Notes (optional)" style="flex-basis:100%"><button>＋ Add</button></form>`;
+      <form class="add"><input type="text" name="name" placeholder="New task…" required><input type="text" name="url" placeholder="Link (optional)"><input type="text" name="note" placeholder="Notes (optional)" style="flex-basis:100%"><button>＋ Add</button><button type="button" data-new>＋ New entry…</button></form>`;
     if(S.collapsed[k])sec.classList.add("col");
     sec.querySelector(".h2c").onclick=()=>{S.collapsed[k]=!S.collapsed[k];S.autoCol[k]=false;save();render()};
     const ul=sec.querySelector("ul");if(vis.length&&cnt===vis.length)sec.classList.add("full");if(POP===k&&vis.length&&cnt===vis.length){sec.classList.add("pop");celebrate(sec)}
@@ -137,7 +141,7 @@ function render(){
     all.map((t,i)=>[t,i]).sort((a,b)=>rankOf(k,a[0])-rankOf(k,b[0])||a[1]-b[1]).map(x=>x[0]).forEach(t=>{
       if(t.hidden&&!show)return;
       if(ROOT.hideDone&&done[t.id]&&!t.skipped&&!Q)return;
-      if(Q&&!(t.name+" "+(t.note||"")).toLowerCase().includes(Q))return;shown.push(t);
+      if(Q&&!(t.name+" "+(t.note||"")+" "+subs(t).map(s=>s.name+" "+(s.note||"")).join(" ")).toLowerCase().includes(Q))return;shown.push(t);
       const sk=!!t.skipped,isDone=!!done[t.id]&&!sk;
       const li=document.createElement("li");li.className=[isDone?"done":"",t.hidden?"hid":"",sk?"skp":"",t.pinned?"pinned":"",SEL.has(t.id)?"sel":""].filter(Boolean).join(" ");
       if(TICK&&TICK.id===t.id)li.classList.add("just");
@@ -150,26 +154,35 @@ function render(){
       li.querySelector(".pn").onclick=()=>{t.pinned=!t.pinned;save();render()};
       const skipTask=()=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);t.skipped=!t.skipped;const remaining=all.filter(x=>!x.hidden&&!x.skipped);if(!wasFull&&remaining.length&&remaining.every(x=>done[x.id]))POP=k;save();render()};
       li.querySelector(".sp").onclick=skipTask;
-      const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");if(checked)done[t.id]=true;else delete done[t.id];save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
+      const setDone=checked=>{const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(checked&&ROOT.hideDone)snap("Task completed");setParent(t,done,checked);save();TICK=checked?{k,id:t.id}:null;if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;render()};
       li.querySelector(".dc").onchange=e=>setDone(e.target.checked);
       bindSwipe(li,()=>{if(t.skipped||done[t.id])return false;setDone(true);return true},()=>{if(t.skipped||done[t.id])return false;skipTask();return true});
       const inf=li.querySelector(".info");if(inf)inf.onclick=()=>li.classList.toggle("open");
       li.querySelector(".hd").onclick=()=>{t.hidden=!t.hidden;save();render()};
       li.querySelector(".en").onclick=()=>openEdit(k,t);li.querySelector(".up").onclick=()=>shift(k,t.id,-1);li.querySelector(".dn").onclick=()=>shift(k,t.id,1);
-      li.querySelector(".del").onclick=()=>{{SEL.delete(t.id);snap("Deleted “"+t.name+"”");S.tasks[k]=all.filter(a=>a.id!==t.id);delete done[t.id];save();render()}};
+      li.querySelector(".del").onclick=()=>{{SEL.delete(t.id);snap("Deleted “"+t.name+"”");S.tasks[k]=all.filter(a=>a.id!==t.id);clearTask(t,done);save();render()}};
       li.draggable=true;
       li.ondragstart=e=>{DRAG={k,id:t.id};e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",t.id)}catch(_){}};
       li.ondragend=()=>{DRAG=null};
       li.ondragover=e=>{if(DRAG){e.preventDefault();li.classList.add("over")}};
       li.ondragleave=()=>li.classList.remove("over");
       li.ondrop=e=>{e.preventDefault();e.stopPropagation();li.classList.remove("over");if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,t.id)}};
-      ul.appendChild(li)});
+      if(subs(t).length){
+        const toggle=document.createElement("button");toggle.type="button";toggle.className="subtoggle";
+        const expanded=!!t.subOpen||!!Q;toggle.textContent=(expanded?"▾ ":"▸ ")+subCount(t,done)+"/"+subs(t).length;toggle.setAttribute("aria-expanded",String(expanded));toggle.onclick=()=>{t.subOpen=!expanded;save();render()};li.querySelector(".n").appendChild(toggle);
+        const panel=document.createElement("div");panel.className="subpanel";panel.hidden=!expanded;
+        const bar=document.createElement("div");bar.className="bar";bar.innerHTML=`<i style="width:${subCount(t,done)/subs(t).length*100}%"></i>`;panel.appendChild(bar);
+        for(const s of subs(t)){const row=document.createElement("div");row.className="subitem";row.innerHTML=`<label><input type="checkbox" ${done[s.id]?"checked":""} ${sk?"disabled":""}><span>${esc(s.name)}${s.note?`<small>${esc(s.note)}</small>`:""}</span></label>${wikiBtn(s)}`;
+          row.querySelector("input").onchange=e=>{snap("Subtask updated");const wasFull=vis.length>0&&vis.every(x=>done[x.id]);if(e.target.checked)done[s.id]=true;else delete done[s.id];if(subCount(t,done)===subs(t).length&&t.autoSub!==false)done[t.id]=true;else if(subCount(t,done)<subs(t).length)delete done[t.id];if(!wasFull&&vis.length&&vis.every(x=>done[x.id]))POP=k;save();render()};panel.appendChild(row)}
+        li.querySelector(".n").appendChild(panel);panel.addEventListener("touchstart",e=>e.stopPropagation(),{passive:true});panel.addEventListener("dragstart",e=>e.preventDefault());
+      }ul.appendChild(li)});
     sec.querySelector("[data-reset]").onclick=()=>{snap("List reset");S.done[k]={};save();render()};
-    sec.querySelector("[data-all]").onclick=()=>{snap("Marked all done");const wasFull=vis.length>0&&vis.every(t=>done[t.id]);vis.forEach(t=>done[t.id]=true);if(vis.length&&!wasFull)POP=k;save();render()};
+    sec.querySelector("[data-all]").onclick=()=>{snap("Marked all done");const wasFull=vis.length>0&&vis.every(t=>done[t.id]);vis.forEach(t=>setParent(t,done,true));if(vis.length&&!wasFull)POP=k;save();render()};
     const sh=sec.querySelector("[data-sh]");if(sh)sh.onclick=()=>{S.showHidden[k]=!show;save();render()};
     sec.querySelector("[data-sel]").onclick=()=>{const every=shown.length&&shown.every(t=>SEL.has(t.id));shown.forEach(t=>every?SEL.delete(t.id):SEL.add(t.id));render()};
+    sec.querySelector("[data-new]").onclick=()=>openEdit(k,{id:uid(),name:"",hidden:false},true);
     sec.querySelector("form").onsubmit=e=>{e.preventDefault();const f=e.target,name=f.name.value.trim();
-      if(name){S.tasks[k].push({id:uid(),name,url:fixUrl(f.url.value.trim()),note:f.note.value.trim(),wiki:autoWiki(name),hidden:false});save();render()}};
+      if(name){openEdit(k,{id:uid(),name,url:fixUrl(f.url.value.trim()),note:f.note.value.trim(),wiki:autoWiki(name),hidden:false},true)}};
     sec.ondragover=e=>{if(DRAG)e.preventDefault()};
     sec.ondrop=e=>{e.preventDefault();if(DRAG){const d=DRAG;DRAG=null;moveTask(d.k,d.id,k,null)}};
     app.appendChild(sec)}
@@ -184,9 +197,12 @@ function tick(){
     el.textContent=fmt(ms);const sc=el.closest("section");if(sc)sc.classList.toggle("warn",ms<WARN_MS[k]&&+sc.dataset.left>0)})}
 
 const $=id=>document.getElementById(id);
-let editing=null;
-function openEdit(k,t){editing=t;editK=k;$("eN").value=t.name;$("eU").value=t.url||"";$("eT").value=t.note||"";$("eW").value=t.wiki||"";$("eL").value=k;$("dlgE").showModal()}
-$("fE").onsubmit=()=>{const n=$("eN").value.trim();if(editing&&n){editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());const nk=$("eL").value;save();if(nk!==editK)moveTask(editK,editing.id,nk,null);else render()}};
+let editing=null,adding=false,draftSubs=[];
+function drawSubs(){const host=$("subFields");host.hidden=!$("eMulti").checked;const list=$("subRows");list.innerHTML="";draftSubs.forEach((s,i)=>{const row=document.createElement("div");row.className="subeditor";row.innerHTML=`<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note||"")}"><input type="text" placeholder="Wiki link (optional)" aria-label="Subtask Wiki link" value="${esc(s.wiki||"")}"><div class="row"><button type="button" data-up>↑</button><button type="button" data-down>↓</button><button type="button" data-remove>Remove</button></div>`;const inputs=row.querySelectorAll("input");["name","note","wiki"].forEach((k,j)=>inputs[j].oninput=()=>s[k]=inputs[j].value);row.querySelector("[data-up]").disabled=i===0;row.querySelector("[data-down]").disabled=i===draftSubs.length-1;const move=j=>{[draftSubs[i],draftSubs[j]]=[draftSubs[j],draftSubs[i]];drawSubs()};row.querySelector("[data-up]").onclick=()=>move(i-1);row.querySelector("[data-down]").onclick=()=>move(i+1);row.querySelector("[data-remove]").onclick=()=>{draftSubs.splice(i,1);drawSubs()};list.appendChild(row)})}
+$("eMulti").onchange=()=>{if($("eMulti").checked&&!draftSubs.length)draftSubs.push({id:uid(),name:""});drawSubs()};
+$("subAdd").onclick=()=>{draftSubs.push({id:uid(),name:""});drawSubs()};
+function openEdit(k,t,isNew=false){editing=t;editK=k;adding=isNew;$("entryTitle").textContent=adding?"Add entry":"Edit task";draftSubs=subs(t).map(s=>({...s}));$("eMulti").checked=!!draftSubs.length;$("eAuto").checked=t.autoSub!==false;drawSubs();$("eN").value=t.name;$("eU").value=t.url||"";$("eT").value=t.note||"";$("eW").value=t.wiki||"";$("eL").value=k;$("dlgE").showModal()}
+$("fE").onsubmit=e=>{const n=$("eN").value.trim();if(!editing||!n){e.preventDefault();return}const next=$("eMulti").checked?draftSubs.filter(s=>s.name.trim()).map(s=>({...s,name:s.name.trim(),note:(s.note||"").trim(),wiki:fixUrl((s.wiki||"").trim())})):[];if($("eMulti").checked&&!next.length){e.preventDefault();alert("Add at least one named subtask.");return}const d=S.done[editK],wasDone=!!d[editing.id],old=subs(editing);snap(adding?"Entry added":"Entry edited");for(const s of old)if(!next.some(x=>x.id===s.id))delete d[s.id];editing.name=n;editing.url=fixUrl($("eU").value.trim());editing.note=$("eT").value.trim();editing.wiki=fixUrl($("eW").value.trim());editing.subs=next;editing.autoSub=$("eAuto").checked;if(!old.length&&wasDone)setParent(editing,d,true);else if(next.length){if(subCount(editing,d)<next.length)delete d[editing.id];else if(editing.autoSub)d[editing.id]=true}const nk=$("eL").value;if(adding){S.tasks[nk].push(editing);save();render()}else if(nk!==editK)moveTask(editK,editing.id,nk,null);else{save();render()}};
 $("eC").onclick=()=>$("dlgE").close();
 $("eWa").onclick=()=>{const n=$("eN").value.trim();if(n)$("eW").value=autoWiki(n)};
 $("edit").onclick=()=>{const on=document.body.classList.toggle("edit");$("edit").classList.toggle("on",on);if(!on)SEL.clear();render()};
@@ -231,7 +247,7 @@ function cleanData(d){const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
   for(const k in CYCLES){const L=d.tasks[k]===undefined?[]:d.tasks[k];if(!Array.isArray(L))throw 0;
     d.tasks[k]=L.map(t=>{if(!obj(t)||typeof t.name!=="string"||!t.name.trim())throw 0;
       t.id=String(t.id||uid());t.url=fixUrl(String(t.url||""));t.note=String(t.note||"");
-      if(t.wiki!==undefined)t.wiki=fixUrl(String(t.wiki||""));return t});
+      if(t.wiki!==undefined)t.wiki=fixUrl(String(t.wiki||""));if(t.subs!==undefined){if(!Array.isArray(t.subs))throw 0;t.subs=t.subs.map(s=>{if(!obj(s)||typeof s.name!=="string"||!s.name.trim())throw 0;return {id:String(s.id||uid()),name:s.name,note:String(s.note||""),wiki:fixUrl(String(s.wiki||""))}})}return t});
     d.done[k]=obj(d.done[k])?d.done[k]:{}}
   return d}
 $("go").onclick=()=>{if(!confirm("Importing this backup will replace your current checklist and progress. Continue?"))return;try{const o=parseImport($("imp").value);
@@ -241,7 +257,7 @@ $("go").onclick=()=>{if(!confirm("Importing this backup will replace your curren
 $("defs").onclick=()=>{if(confirm("Replace all your tasks and progress with the default list?")){snap("Reset to defaults");ROOT.profiles[ROOT.current].data=fresh();pick();checkResets();RS=[];save();render();$("dlg").close()}};
 
 function moveTask(fk,id,tk,before){if(before===id)return;const from=S.tasks[fk],i=from.findIndex(x=>x.id===id);if(i<0)return;
-  const [t]=from.splice(i,1);if(fk!==tk){delete S.done[fk][id];t.skipped=false}
+  const [t]=from.splice(i,1);if(fk!==tk){clearTask(t,S.done[fk]);t.skipped=false}
   const to=S.tasks[tk];let j=before?to.findIndex(x=>x.id===before):-1;if(j<0)j=to.length;to.splice(j,0,t);save();render()}
 function shift(k,id,d){const a=S.tasks[k];const i=a.findIndex(x=>x.id===id);let j=i+d;
   while(j>=0&&j<a.length&&((a[j].hidden&&!S.showHidden[k])||rankOf(k,a[j])!==rankOf(k,a[i])))j+=d;
@@ -249,7 +265,7 @@ function shift(k,id,d){const a=S.tasks[k];const i=a.findIndex(x=>x.id===id);let 
 function notify(m){if(!(ROOT.notif&&"Notification" in window&&Notification.permission==="granted"))return;
   const plain=()=>{try{new Notification("RS Checklist",{body:m})}catch(e){}};
   if(!("serviceWorker" in navigator)){plain();return}
-  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("RS Checklist",{body:m,icon:"icon-192.webp"}):plain()).catch(plain)}
+  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("RS Checklist",{body:m,icon:"icon-192.png"}):plain()).catch(plain)}
 function fillProf(){
   $("pname").textContent=ROOT.profiles[ROOT.current].name;$("bell").classList.toggle("on",!!ROOT.notif);
   const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1;m.innerHTML='<div class="mh">Characters</div>';
@@ -299,7 +315,7 @@ function bulkFlag(f){const L=selTasks();if(!L.length)return;const on=!L.every(x=
 document.querySelectorAll("#bulk [data-b]").forEach(b=>b.onclick=()=>bulkFlag(b.dataset.b));
 $("bmove").onchange=e=>{const tk=e.target.value;e.target.value="";const L=selTasks().filter(x=>x.k!==tk);if(!tk||!L.length)return;
   snap("Moved "+L.length+" task"+(L.length>1?"s":"")+" to "+CYCLES[tk].title);
-  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);delete S.done[x.k][x.t.id];x.t.skipped=false;S.tasks[tk].push(x.t)});
+  L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);clearTask(x.t,S.done[x.k]);x.t.skipped=false;S.tasks[tk].push(x.t)});
   SEL.clear();save();render()};
 $("bDel").onclick=()=>{const L=selTasks();if(!L.length)return;snap("Deleted "+L.length+" task"+(L.length>1?"s":""));
   L.forEach(x=>{S.tasks[x.k]=S.tasks[x.k].filter(a=>a.id!==x.t.id);delete S.done[x.k][x.t.id]});SEL.clear();save();render()};
@@ -324,38 +340,6 @@ $("inst").onclick=async()=>{if(INSTALL){const p=INSTALL;INSTALL=null;p.prompt();
   $("dlgI").showModal()};
 $("iClose").onclick=()=>$("dlgI").close();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
-
-function captureStats(d){
-  if(!d.stats || typeof d.stats!=="object" || Array.isArray(d.stats)) d.stats={since:Date.now(),cycles:{}};
-  if(!d.stats.cycles || typeof d.stats.cycles!=="object" || Array.isArray(d.stats.cycles)) d.stats.cycles={};
-  if(!Number.isFinite(d.stats.since)) d.stats.since=Date.now();
-  for(const k in CYCLES){
-    const l=d.cycle[k];if(!l||l!==CYCLES[k].last(new Date()))continue;
-    const key=k+":"+l, tasks={};
-    for(const t of d.tasks[k])if(!t.hidden&&!t.skipped)tasks[t.id]={name:t.name,done:!!d.done[k][t.id]};
-    const old=d.stats.cycles[key];
-    if(!old||JSON.stringify(old.tasks)!==JSON.stringify(tasks))d.stats.cycles[key]={k,l,tasks};
-  }
-}
-function showAchievements(){
-  const tiers={daily:[[7,"One week"],[30,"One month"],[183,"Six months"],[365,"One year"],[730,"Two years"],[1095,"Three years"]],weekly:[[1,"One week"],[4,"Four weeks"],[26,"Six months"],[52,"One year"],[104,"Two years"],[156,"Three years"]],monthly:[[1,"One month"],[6,"Six months"],[12,"One year"],[24,"Two years"],[36,"Three years"]]};
-  $('achBody').innerHTML=`<p class="statmuted">${esc(ROOT.profiles[ROOT.current].name)} · Consecutive fully completed lists. Based on your best recorded streak.</p>`+Object.keys(tiers).map(k=>{
-    const best=Math.max(0,Number(S.streak[k]?.best)||0),current=curStreak(k);
-    return `<h3>${CYCLES[k].title}</h3><p class="statmuted">Current: ${current} · Best: ${best} ${CYCLES[k].unit}(s)</p><div class="achgrid">${tiers[k].map(([goal,name])=>{const earned=best>=goal;return `<div class="achcard ${earned?'earned':''}"><span class="achicon" aria-hidden="true">${earned?'🏆':'🔒'}</span><b>${name}</b><small>${goal} consecutive ${CYCLES[k].unit}(s)</small><progress max="${goal}" value="${Math.min(best,goal)}"></progress><small>${earned?'Unlocked':best+'/'+goal}</small></div>`}).join('')}</div>`;
-  }).join('');
-}
-$('achBtn').onclick=()=>{showAchievements();$('dlgAch').showModal()};
-$('achClose').onclick=()=>$('dlgAch').close();
-function showStats(){
-  captureStats(S);const records=Object.values(S.stats.cycles).filter(r=>r && Object.hasOwn(CYCLES,r.k) && Number.isFinite(r.l) && Math.abs(r.l)<=8640000000000000 && r.tasks && typeof r.tasks==="object" && Object.values(r.tasks).every(t=>t && typeof t==="object")),now=Date.now();
-  const summary=rows=>{let done=0,total=0,perfect=0;for(const r of rows){const t=Object.values(r.tasks);const n=t.filter(x=>x.done).length;done+=n;total+=t.length;if(t.length&&n===t.length)perfect++}return {done,total,perfect,rate:total?Math.round(done/total*100):0}};
-  const all=summary(records), names=new Map();for(const r of records)for(const t of Object.values(r.tasks))if(t.done)names.set(t.name,(names.get(t.name)||0)+1);
-  const cards=Object.keys(CYCLES).map(k=>{const v=summary(records.filter(r=>r.k===k));return `<div class="statcard"><b>${CYCLES[k].title}</b><strong>${v.rate}%</strong><small>${v.done}/${v.total} tasks · ${v.perfect} perfect cycles</small><small>Streak ${curStreak(k)} · Best ${S.streak[k]?.best||0}</small></div>`}).join('');
-  const today=CYCLES.daily.last(new Date()),daily=new Map(records.filter(r=>r.k==='daily').map(r=>[r.l,r]));
-  const heat=Array.from({length:182},(_,i)=>{const l=today-(181-i)*864e5,r=daily.get(l),v=summary(r?[r]:[]);return `<span class="heatcell" style="--level:${r&&v.total?0.15+0.85*v.rate/100:0}" title="${new Date(l).toISOString().slice(0,10)}: ${r?v.done+'/'+v.total:'No record'}"></span>`}).join('');
-  $('statsBody').innerHTML=`<p class="statmuted">${esc(ROOT.profiles[ROOT.current].name)} · Tracking since ${new Date(S.stats.since).toLocaleDateString()}</p><div class="statgrid"><div class="statcard"><b>Completed</b><strong>${all.done}</strong></div><div class="statcard"><b>Completion rate</b><strong>${all.rate}%</strong></div><div class="statcard"><b>Perfect cycles</b><strong>${all.perfect}</strong></div></div><div class="statgrid">${cards}</div><h3>Daily activity · 26 weeks</h3><div class="heatmap">${heat}</div><h3>Most completed tasks</h3>${[...names].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,c])=>`<div class="statline"><span>${esc(n)}</span><b>${c}</b></div>`).join('')||'<p>No completions yet.</p>'}<h3>Recent cycles</h3>${records.sort((a,b)=>b.l-a.l).slice(0,15).map(r=>{const v=summary([r]);return `<div class="statline"><span>${CYCLES[r.k].title} · ${new Date(r.l).toISOString().slice(0,10)}</span><b>${v.done}/${v.total}</b></div>`}).join('')}<p class="statmuted">Includes recorded cycles only. Hidden and skipped tasks are excluded. Current cycles can change until reset.</p>`;
-}
-$('statsBtn').onclick=()=>{const dlg=$('dlgStats');if(!dlg.open)dlg.showModal();try{showStats()}catch(e){console.error('Statistics error',e);$('statsBody').textContent='Statistics could not be displayed. Your saved data has not been cleared.'}};$('statsClose').onclick=()=>$('dlgStats').close();
 
 window.RSChecklist={
   getRoot:()=>JSON.parse(JSON.stringify(ROOT)),

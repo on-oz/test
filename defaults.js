@@ -54,3 +54,7 @@ const CYCLES = {
   weekly: {title:"Weeklies",unit:"week", last(n){const m=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate());return m-((n.getUTCDay()-WEEKLY_RESET_DAY+7)%7)*864e5}, next(l){return l+6048e5},prev(l){return l-6048e5}},
   monthly:{title:"Monthlies",unit:"month",last(n){return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),1)}, next(l){const d=new Date(l);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)},prev(l){const d=new Date(l);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1)}}
 };
+
+const SHOP_SUBS={
+"Invention Shop Run":[["Slayer Equipment","Enchanted gem pack, broad arrowheads, insulated boots"],["Zaff’s Superior Spellcasting","Varrock: armour, staves, wands, orbs"],["Betty’s Magic Emporium","Port Sarim: armour, staves, wands, orbs"],["Lowe’s Archery Emporium","Varrock: armour, crossbows, bows"],["Martin Thwait’s Lost and Found","Rogue’s Den: knives and claws"],["White Knight Master Armoury","White Knights’ Castle: all items"],["Ali Morrisane","After Ali the Trader: blackjacks"]],
+"Rune Shop Run":[["Mage Bank"],["Wizards’ Guild"],["Lunar Isle"],["Mage of Zamorak"],["Pest Control"],["Ali’s Discount Wares","After The Feud"]]};
