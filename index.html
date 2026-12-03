@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RS Checklist</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.webp">
+<link rel="apple-touch-icon" href="apple-touch-icon.webp">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,13 +25,14 @@
       <button id="theme" title="Theme and accent colour">◐ Theme</button>
       <button id="inst" title="Add this checklist to your home screen" hidden>📲 Add to Home Screen</button>
       <button id="cloudAuthBtn" title="Sign in with Discord and sync this checklist">☁ Connect Discord</button><span id="cloudStatus" role="status">Local only</span>
-      <button id="io" title="Export or restore a local checklist backup">↕ Backup &amp; Restore</button>
+      <button id="statsBtn">▥ Statistics</button><button id="io" title="Export or restore a local checklist backup">↕ Backup &amp; Restore</button>
     </div>
   </div>
 </header>
 <main id="app"></main>
 <footer>Copyright © <span id="yr">2026</span> · Made by Onoz</footer>
 
+<dialog id="dlgStats"><b>Completion statistics</b><div id="statsBody"></div><div class="row"><button id="statsClose">Close</button></div></dialog>
 <dialog id="dlgE"><form id="fE" method="dialog">
   <b>Edit task</b>
   <label>Name</label><input type="text" id="eN" required>

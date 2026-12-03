@@ -1,4 +1,4 @@
-// ---- Starting tasks. Users can still add, edit, hide and delete in the page. ----
+// ---- Defaults. ----
 const WIKI="https://runescape.wiki/w/";
 const DEFAULTS = {
   daily: [
@@ -48,7 +48,6 @@ const DEFAULTS = {
 };
 // Reset times are UTC. Weekly resets Wednesday 00:00 UTC, monthly on the 1st.
 const WEEKLY_RESET_DAY = 3; // 0=Sun … 3=Wed
-// A list turns red when its reset is closer than this and it still has unfinished tasks.
 const WARN_MS = {daily:2*36e5, weekly:24*36e5, monthly:48*36e5};
 const CYCLES = {
   daily:  {title:"Dailies",unit:"day",  last(n){return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())}, next(l){return l+864e5},prev(l){return l-864e5}},

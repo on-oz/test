@@ -14,9 +14,8 @@ const BOOK=ICO('<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22
 const ACC={gold:["#f2b84b","#a66a00"],blue:["#5aa9ff","#1a62c9"],green:["#5fd38d","#1d7a45"],red:["#ff7a7a","#c02f2f"],purple:["#b794f6","#6b3fc0"],teal:["#4fd1c5","#0f7f78"],
   orange:["#ff9f45","#b45309"],yellow:["#ffe066","#806600"],lime:["#b5e655","#4d7c0f"],emerald:["#34d399","#047857"],cyan:["#38d9f5","#0e7490"],
   indigo:["#8c9eff","#3f51b5"],magenta:["#e879f9","#a21caf"],pink:["#ff8cc6","#be185d"],coral:["#ff8a70","#bf4328"],silver:["#c9d1d9","#4b5563"]};
-// Row buttons that can be switched off in the Filter menu
 const BTNS=[["wk","Wiki",()=>BOOK],["sp","Skip",()=>SKIP],["pn","Favourite",()=>STAR],["hd","Hide / show entry",()=>EYE]];
-// Keeps a custom accent readable: lightens it on dark backgrounds, darkens it on light ones
+
 function readable(hex,light){let c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   const lum=a=>{const v=a.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const bg=light?lum([245,244,240]):lum([18,18,18]),ratio=a=>(Math.max(lum(a),bg)+.05)/(Math.min(lum(a),bg)+.05);
@@ -35,7 +34,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
   pick()}
 function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{};S.collapsed=S.collapsed||{};S.streak=S.streak||{};S.autoCol=S.autoCol||{};S.fullSeen=S.fullSeen||{};
   for(const k in S.tasks)S.tasks[k].forEach(t=>{if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
+function save(){captureStats(S);try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
 function checkResets(){const n=new Date();let ch=false;
   for(const k in CYCLES){const l=CYCLES[k].last(n);if((S.cycle[k]||0)<l){S.done[k]={};S.tasks[k].forEach(t=>{if(t.skipped)t.skipped=false});S.cycle[k]=l;ch=true;RS.push(CYCLES[k].title)}}
@@ -69,7 +68,7 @@ function fmt(ms){let s=Math.max(0,Math.floor(ms/1000));const d=Math.floor(s/8640
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fixUrl=u=>u&&!/^https?:\/\//i.test(u)?"https://"+u:u;
 
-// Lightweight celebration and touch gestures (no dependencies).
+
 function celebrate(sec){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const burst=document.createElement('div');burst.className='celebration';burst.setAttribute('aria-hidden','true');
@@ -110,6 +109,7 @@ function bindSwipe(li,onRight,onLeft){
 }
 
 function render(){
+  captureStats(S);
   document.body.classList.toggle("compact",ROOT.compact!==false);
   $("compact").classList.toggle("on",ROOT.compact!==false);syncView();REM=0;
   const app=document.getElementById("app");app.innerHTML="";
@@ -249,7 +249,7 @@ function shift(k,id,d){const a=S.tasks[k];const i=a.findIndex(x=>x.id===id);let 
 function notify(m){if(!(ROOT.notif&&"Notification" in window&&Notification.permission==="granted"))return;
   const plain=()=>{try{new Notification("RS Checklist",{body:m})}catch(e){}};
   if(!("serviceWorker" in navigator)){plain();return}
-  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("RS Checklist",{body:m,icon:"icon-192.png"}):plain()).catch(plain)}
+  navigator.serviceWorker.getRegistration().then(r=>r&&r.active?r.showNotification("RS Checklist",{body:m,icon:"icon-192.webp"}):plain()).catch(plain)}
 function fillProf(){
   $("pname").textContent=ROOT.profiles[ROOT.current].name;$("bell").classList.toggle("on",!!ROOT.notif);
   const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1;m.innerHTML='<div class="mh">Characters</div>';
@@ -324,6 +324,27 @@ $("inst").onclick=async()=>{if(INSTALL){const p=INSTALL;INSTALL=null;p.prompt();
   $("dlgI").showModal()};
 $("iClose").onclick=()=>$("dlgI").close();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+function captureStats(d){
+  d.stats ||= {since:Date.now(),cycles:{}};
+  for(const k in CYCLES){
+    const l=d.cycle[k];if(!l||l!==CYCLES[k].last(new Date()))continue;
+    const key=k+":"+l, tasks={};
+    for(const t of d.tasks[k])if(!t.hidden&&!t.skipped)tasks[t.id]={name:t.name,done:!!d.done[k][t.id]};
+    const old=d.stats.cycles[key];
+    if(!old||JSON.stringify(old.tasks)!==JSON.stringify(tasks))d.stats.cycles[key]={k,l,tasks};
+  }
+}
+function showStats(){
+  captureStats(S);const records=Object.values(S.stats.cycles),now=Date.now();
+  const summary=rows=>{let done=0,total=0,perfect=0;for(const r of rows){const t=Object.values(r.tasks);const n=t.filter(x=>x.done).length;done+=n;total+=t.length;if(t.length&&n===t.length)perfect++}return {done,total,perfect,rate:total?Math.round(done/total*100):0}};
+  const all=summary(records), names=new Map();for(const r of records)for(const t of Object.values(r.tasks))if(t.done)names.set(t.name,(names.get(t.name)||0)+1);
+  const cards=Object.keys(CYCLES).map(k=>{const v=summary(records.filter(r=>r.k===k));return `<div class="statcard"><b>${CYCLES[k].title}</b><strong>${v.rate}%</strong><small>${v.done}/${v.total} tasks · ${v.perfect} perfect cycles</small><small>Streak ${curStreak(k)} · Best ${S.streak[k]?.best||0}</small></div>`}).join('');
+  const today=CYCLES.daily.last(new Date()),daily=new Map(records.filter(r=>r.k==='daily').map(r=>[r.l,r]));
+  const heat=Array.from({length:182},(_,i)=>{const l=today-(181-i)*864e5,r=daily.get(l),v=summary(r?[r]:[]);return `<span class="heatcell" style="--level:${r&&v.total?0.15+0.85*v.rate/100:0}" title="${new Date(l).toISOString().slice(0,10)}: ${r?v.done+'/'+v.total:'No record'}"></span>`}).join('');
+  $('statsBody').innerHTML=`<p class="statmuted">${esc(ROOT.profiles[ROOT.current].name)} · Tracking since ${new Date(S.stats.since).toLocaleDateString()}</p><div class="statgrid"><div class="statcard"><b>Completed</b><strong>${all.done}</strong></div><div class="statcard"><b>Completion rate</b><strong>${all.rate}%</strong></div><div class="statcard"><b>Perfect cycles</b><strong>${all.perfect}</strong></div></div><div class="statgrid">${cards}</div><h3>Daily activity · 26 weeks</h3><div class="heatmap">${heat}</div><h3>Most completed tasks</h3>${[...names].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,c])=>`<div class="statline"><span>${esc(n)}</span><b>${c}</b></div>`).join('')||'<p>No completions yet.</p>'}<h3>Recent cycles</h3>${records.sort((a,b)=>b.l-a.l).slice(0,15).map(r=>{const v=summary([r]);return `<div class="statline"><span>${CYCLES[r.k].title} · ${new Date(r.l).toISOString().slice(0,10)}</span><b>${v.done}/${v.total}</b></div>`}).join('')}<p class="statmuted">Includes recorded cycles only. Hidden and skipped tasks are excluded. Current cycles can change until reset.</p>`;
+}
+$('statsBtn').onclick=()=>{showStats();$('dlgStats').showModal()};$('statsClose').onclick=()=>$('dlgStats').close();
 
 window.RSChecklist={
   getRoot:()=>JSON.parse(JSON.stringify(ROOT)),
