@@ -228,3 +228,8 @@ dialog .row button{min-height:37px;padding:8px 13px!important;font-size:13px!imp
 @media(max-width:1600px){body.compact header{padding:10px 16px}.tb{border:1px solid var(--line);border-radius:0 0 14px 14px;padding:12px}.tb button{min-height:39px!important}.mnu{min-width:42px;min-height:38px!important}}
 @media(max-width:640px){body.compact main{padding:10px;gap:10px}body.compact section{padding:12px}body.compact header{padding:8px 10px}dialog{padding:16px}body.compact li{padding:6px 2px}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+/* Keep multi-entry controls beside the parent title, not the expanded panel. */
+body.compact li:has(.subpanel){align-items:flex-start}
+body.compact li:has(.subpanel)>.dc,body.compact li:has(.subpanel)>.sc{flex-shrink:0;margin-top:3px}
+body.compact li:has(.subpanel)>.a{flex-shrink:0;padding-top:2px;padding-bottom:2px}
