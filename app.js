@@ -326,7 +326,9 @@ $("iClose").onclick=()=>$("dlgI").close();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 function captureStats(d){
-  d.stats ||= {since:Date.now(),cycles:{}};
+  if(!d.stats || typeof d.stats!=="object" || Array.isArray(d.stats)) d.stats={since:Date.now(),cycles:{}};
+  if(!d.stats.cycles || typeof d.stats.cycles!=="object" || Array.isArray(d.stats.cycles)) d.stats.cycles={};
+  if(!Number.isFinite(d.stats.since)) d.stats.since=Date.now();
   for(const k in CYCLES){
     const l=d.cycle[k];if(!l||l!==CYCLES[k].last(new Date()))continue;
     const key=k+":"+l, tasks={};
@@ -335,8 +337,17 @@ function captureStats(d){
     if(!old||JSON.stringify(old.tasks)!==JSON.stringify(tasks))d.stats.cycles[key]={k,l,tasks};
   }
 }
+function showAchievements(){
+  const tiers={daily:[[7,"One week"],[30,"One month"],[183,"Six months"],[365,"One year"],[730,"Two years"],[1095,"Three years"]],weekly:[[1,"One week"],[4,"Four weeks"],[26,"Six months"],[52,"One year"],[104,"Two years"],[156,"Three years"]],monthly:[[1,"One month"],[6,"Six months"],[12,"One year"],[24,"Two years"],[36,"Three years"]]};
+  $('achBody').innerHTML=`<p class="statmuted">${esc(ROOT.profiles[ROOT.current].name)} · Consecutive fully completed lists. Based on your best recorded streak.</p>`+Object.keys(tiers).map(k=>{
+    const best=Math.max(0,Number(S.streak[k]?.best)||0),current=curStreak(k);
+    return `<h3>${CYCLES[k].title}</h3><p class="statmuted">Current: ${current} · Best: ${best} ${CYCLES[k].unit}(s)</p><div class="achgrid">${tiers[k].map(([goal,name])=>{const earned=best>=goal;return `<div class="achcard ${earned?'earned':''}"><span class="achicon" aria-hidden="true">${earned?'🏆':'🔒'}</span><b>${name}</b><small>${goal} consecutive ${CYCLES[k].unit}(s)</small><progress max="${goal}" value="${Math.min(best,goal)}"></progress><small>${earned?'Unlocked':best+'/'+goal}</small></div>`}).join('')}</div>`;
+  }).join('');
+}
+$('achBtn').onclick=()=>{showAchievements();$('dlgAch').showModal()};
+$('achClose').onclick=()=>$('dlgAch').close();
 function showStats(){
-  captureStats(S);const records=Object.values(S.stats.cycles),now=Date.now();
+  captureStats(S);const records=Object.values(S.stats.cycles).filter(r=>r && Object.hasOwn(CYCLES,r.k) && Number.isFinite(r.l) && Math.abs(r.l)<=8640000000000000 && r.tasks && typeof r.tasks==="object" && Object.values(r.tasks).every(t=>t && typeof t==="object")),now=Date.now();
   const summary=rows=>{let done=0,total=0,perfect=0;for(const r of rows){const t=Object.values(r.tasks);const n=t.filter(x=>x.done).length;done+=n;total+=t.length;if(t.length&&n===t.length)perfect++}return {done,total,perfect,rate:total?Math.round(done/total*100):0}};
   const all=summary(records), names=new Map();for(const r of records)for(const t of Object.values(r.tasks))if(t.done)names.set(t.name,(names.get(t.name)||0)+1);
   const cards=Object.keys(CYCLES).map(k=>{const v=summary(records.filter(r=>r.k===k));return `<div class="statcard"><b>${CYCLES[k].title}</b><strong>${v.rate}%</strong><small>${v.done}/${v.total} tasks · ${v.perfect} perfect cycles</small><small>Streak ${curStreak(k)} · Best ${S.streak[k]?.best||0}</small></div>`}).join('');
@@ -344,7 +355,7 @@ function showStats(){
   const heat=Array.from({length:182},(_,i)=>{const l=today-(181-i)*864e5,r=daily.get(l),v=summary(r?[r]:[]);return `<span class="heatcell" style="--level:${r&&v.total?0.15+0.85*v.rate/100:0}" title="${new Date(l).toISOString().slice(0,10)}: ${r?v.done+'/'+v.total:'No record'}"></span>`}).join('');
   $('statsBody').innerHTML=`<p class="statmuted">${esc(ROOT.profiles[ROOT.current].name)} · Tracking since ${new Date(S.stats.since).toLocaleDateString()}</p><div class="statgrid"><div class="statcard"><b>Completed</b><strong>${all.done}</strong></div><div class="statcard"><b>Completion rate</b><strong>${all.rate}%</strong></div><div class="statcard"><b>Perfect cycles</b><strong>${all.perfect}</strong></div></div><div class="statgrid">${cards}</div><h3>Daily activity · 26 weeks</h3><div class="heatmap">${heat}</div><h3>Most completed tasks</h3>${[...names].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,c])=>`<div class="statline"><span>${esc(n)}</span><b>${c}</b></div>`).join('')||'<p>No completions yet.</p>'}<h3>Recent cycles</h3>${records.sort((a,b)=>b.l-a.l).slice(0,15).map(r=>{const v=summary([r]);return `<div class="statline"><span>${CYCLES[r.k].title} · ${new Date(r.l).toISOString().slice(0,10)}</span><b>${v.done}/${v.total}</b></div>`}).join('')}<p class="statmuted">Includes recorded cycles only. Hidden and skipped tasks are excluded. Current cycles can change until reset.</p>`;
 }
-$('statsBtn').onclick=()=>{showStats();$('dlgStats').showModal()};$('statsClose').onclick=()=>$('dlgStats').close();
+$('statsBtn').onclick=()=>{const dlg=$('dlgStats');if(!dlg.open)dlg.showModal();try{showStats()}catch(e){console.error('Statistics error',e);$('statsBody').textContent='Statistics could not be displayed. Your saved data has not been cleared.'}};$('statsClose').onclick=()=>$('dlgStats').close();
 
 window.RSChecklist={
   getRoot:()=>JSON.parse(JSON.stringify(ROOT)),
