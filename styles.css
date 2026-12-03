@@ -275,7 +275,6 @@ body.nav-expanded #tb.sidebar{width:224px;flex-basis:224px;padding:16px 12px}
 #tb.sidebar button.on .sideicon{color:var(--accent)}.sidelabel{overflow:hidden;text-overflow:ellipsis}
 body:not(.nav-expanded) .sidebar .sidelabel,body:not(.nav-expanded) .sidebar .sideheading,body:not(.nav-expanded) #cloudStatus{display:none}
 body:not(.nav-expanded) #tb.sidebar button{justify-content:center;padding:7px 0}
-body:not(.nav-expanded) #cloudAuthBtn{font-size:0!important}body:not(.nav-expanded) #cloudAuthBtn::before{content:'☁';font-size:19px}
 #cloudStatus{white-space:normal;overflow-wrap:anywhere;padding:0 9px;align-self:flex-start}
 #app section[hidden]{display:none!important}#sideBackdrop[hidden]{display:none}
 @media(max-width:700px){

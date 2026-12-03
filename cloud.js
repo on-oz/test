@@ -12,7 +12,9 @@ function localSnapshot() { return window.RSChecklist.getRoot(); }
 function showAccount(user) {
   activeUser = user || null;
   if (!user) syncReady = false;
-  btn.textContent = user ? "☁ Sign out" : "☁ Connect Discord";
+  const label = user ? "Sign out" : "Connect Discord";
+  document.getElementById("cloudAuthLabel").textContent = label;
+  btn.setAttribute("aria-label", label);
   btn.title = user ? `Signed in as ${user.user_metadata?.full_name || user.email || "Discord user"}` : "Sign in with Discord and sync this checklist";
 }
 
