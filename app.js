@@ -38,7 +38,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){
   else ROOT={current:"p1",profiles:{p1:{name:"Main",data:(o&&o.tasks&&o.done)?o:fresh()}}};
   pick()}
 function pick(){S=ROOT.profiles[ROOT.current].data;S.showHidden=S.showHidden||{};S.collapsed=S.collapsed||{};S.streak=S.streak||{};S.autoCol=S.autoCol||{};S.fullSeen=S.fullSeen||{};
-  for(const k in S.tasks)S.tasks[k].forEach(t=>{delete t.pinned;delete t.skipped;if(t.subs===undefined){t.subs=defaultSubs(t.name);if(S.done[k][t.id])setParent(t,S.done[k],true)}delete t.autoSub; if(subs(t).length){const d=S.done[k];if(subCount(t,d)===subs(t).length)d[t.id]=true;else delete d[t.id]}for(const sub of subs(t))delete sub.wiki;if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
+  for(const k in S.tasks)S.tasks[k].forEach(t=>{delete t.pinned;delete t.skipped;if(t.subs===undefined){t.subs=defaultSubs(t.name);if(S.done[k][t.id])setParent(t,S.done[k],true)}delete t.autoSub; if(subs(t).length){const d=S.done[k];if(subCount(t,d)===subs(t).length)d[t.id]=true;else delete d[t.id]}for(const sub of subs(t))delete sub.wiki;if(t.name==="Fort BXP"&&(t.wiki===undefined||t.wiki===autoWiki(t.name)))t.wiki="";if(t.wiki===undefined)t.wiki=t.name==="Invention Shop Run"?"":autoWiki(t.name)})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ROOT))}catch(e){}
   try{window.dispatchEvent(new CustomEvent("rschecklist:save"))}catch(e){}}
 function checkResets(){const n=new Date();let ch=false;

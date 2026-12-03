@@ -31,7 +31,7 @@ const DEFAULTS = {
     {name:"Agoroth"},
     {name:"Water Filtration"},
     {name:"Miscellania", note:"Check approval rating and funds in coffer"},
-    {name:"Fort BXP"},
+    {name:"Fort BXP", wiki:""},
     {name:"Soul Supplies", note:"Claim free supplies from Lupe’s Soul Supplies"},
     {name:"Broad Arrowheads", note:"Taverly + any other slayer master"},
     {name:"Rune Shop Run", note:"Mage Bank, Wizards’ Guild, Lunar Isle, Mage of Zamorak, Pest Control, and Ali’s Discount Wares after The Feud"},
