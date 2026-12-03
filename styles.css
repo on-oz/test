@@ -185,3 +185,46 @@ body .add{display:none}body.edit .add{display:flex}body.edit section.col .add{di
 /* Backup import actions */
 #imBox .import-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px}
 #imBox .import-actions button{min-width:0;min-height:38px;padding:6px 4px;white-space:normal;line-height:1.2}
+
+/* Polished dashboard — semantic controls, theme-aware surfaces */
+:root{--bg:#08090b;--card:#14161a;--line:#292d34;--text:#f0f1f3;--muted:#a1a7b1;--hdr:rgba(12,13,16,.94);--surface:#1d2026;--shadow:0 8px 28px #0003}
+:root[data-theme="light"]{--bg:#f2f3f5;--card:#fff;--line:#dce0e6;--text:#22252b;--muted:#626b78;--hdr:rgba(250,250,252,.95);--surface:#eef0f4;--shadow:0 5px 20px #26344a0c}
+@media(prefers-color-scheme:light){:root[data-theme="auto"]{--bg:#f2f3f5;--card:#fff;--line:#dce0e6;--text:#22252b;--muted:#626b78;--hdr:rgba(250,250,252,.95);--surface:#eef0f4;--shadow:0 5px 20px #26344a0c}}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.compact header{padding:12px 20px;gap:12px;box-shadow:0 3px 16px #0001}
+header h1{display:flex;align-items:center;gap:9px;letter-spacing:-.5px;font-weight:750}
+.brand-icon{width:30px;height:30px;border-radius:8px;flex:none}
+#q{background:var(--surface);border-radius:10px;padding:9px 12px;min-height:38px}
+button:not(.a):not(.swb):not(.subtoggle):not(.subitem):not(.sw):not(.mnew){background:var(--surface);border:1px solid var(--line);border-radius:8px;font-weight:600;transition:background .15s,border-color .15s,transform .15s;min-height:32px}
+button:not(.a):not(.swb):not(.subtoggle):not(.subitem):hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+button:not(.a):not(.swb):active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+body.compact main{max-width:1450px;gap:14px;padding:18px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+body.compact section{padding:14px;border-radius:14px;box-shadow:var(--shadow)}
+body.compact h2{font-size:17px;letter-spacing:-.3px;font-weight:750}
+.timer{font-size:12px;padding:4px 7px;border-radius:7px;background:color-mix(in srgb,var(--accent) 10%,transparent);white-space:nowrap}
+body.compact .sub{font-size:11.5px;line-height:1.5;margin:6px 0 9px}
+body.compact .bar{height:5px;margin-bottom:9px;border-radius:8px}.bar i{border-radius:8px}
+body.compact li{padding:5px 3px;gap:7px;border-radius:5px;border-bottom-color:color-mix(in srgb,var(--line) 75%,transparent)}
+li:hover{background:color-mix(in srgb,var(--text) 3%,transparent)}
+body.compact .a{padding:4px;border-radius:6px}.a:hover{background:var(--surface)}
+body.compact .row{margin-top:10px;gap:7px}body.compact .row button{padding:6px 10px;font-size:12px}
+section>.row{padding-top:3px}section>.row button{flex:1 1 auto}
+button[data-all]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))!important;background:color-mix(in srgb,var(--ok) 9%,var(--surface))!important}
+button[data-new],dialog button[type="submit"],#go,#dl,#tClose{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--bg)!important;font-weight:750!important}
+button[data-new]:hover,dialog button[type="submit"]:hover,#go:hover,#dl:hover,#tClose:hover{filter:brightness(.94)}
+body.edit section>.add{margin-top:9px}button[data-new]{width:100%;padding:8px 12px;min-height:36px!important}
+#defs,#bDel,button[data-remove]{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))!important;background:color-mix(in srgb,var(--warn) 7%,var(--surface))!important}
+button.on:not(.a):not(.swb){color:var(--accent);border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important}
+dialog{padding:22px;border-radius:17px;box-shadow:0 24px 80px #0006;max-width:500px}dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}
+dialog> b,dialog form>b,#exBox>b,#imBox>b{font-size:19px;letter-spacing:-.4px;font-weight:750}
+dialog p{color:var(--muted);font-size:13px;line-height:1.5}dialog label{font-size:12px;font-weight:600;margin:13px 0 5px}
+dialog input[type=text],dialog textarea,dialog select{background:var(--bg);border-radius:9px;padding:9px 11px;min-height:38px}dialog select{width:100%}dialog textarea{resize:vertical}
+dialog .row button{min-height:37px;padding:8px 13px!important;font-size:13px!important}dialog form>.row:last-child{margin-top:18px;justify-content:flex-end}dialog form>.row:last-child button{min-width:90px}
+#eWa,#subAdd{color:var(--accent)}#subAdd{width:100%;margin-top:8px}.multioption{padding:10px;background:var(--surface);border-radius:9px}.subeditor{padding:10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;gap:7px}
+#imBox{margin-top:22px;padding-top:18px}#imBox .import-actions button{padding:7px 4px!important;min-height:42px;font-size:12px!important}#dlg>.row:last-child{justify-content:flex-end;margin-top:16px}
+.subpanel{border-left:2px solid var(--line);padding-left:10px}.subitem{border-radius:5px;padding:5px 3px}.subcount{font-weight:650}
+.cmenu,.tb{box-shadow:var(--shadow)}
+@media(max-width:1600px){body.compact header{padding:10px 16px}.tb{border:1px solid var(--line);border-radius:0 0 14px 14px;padding:12px}.tb button{min-height:39px!important}.mnu{min-width:42px;min-height:38px!important}}
+@media(max-width:640px){body.compact main{padding:10px;gap:10px}body.compact section{padding:12px}body.compact header{padding:8px 10px}dialog{padding:16px}body.compact li{padding:6px 2px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
