@@ -257,7 +257,10 @@ function notify(m){if(!(ROOT.notif&&"Notification" in window&&Notification.permi
 function runePixelsUrl(name){return "https://runepixels.com/players/"+encodeURIComponent(String(name).trim().toLowerCase())+"/skills"}
 function fillProf(){
   const rp=$("runePixels"),name=ROOT.profiles[ROOT.current].name;
-  rp.href=runePixelsUrl(name);rp.title="View "+name+" on RunePixels (opens in new tab)";rp.setAttribute("aria-label",rp.title);
+  const unnamed=!name.trim()||name.trim().toLowerCase()==="main";
+  rp.hidden=unnamed;if(unnamed)rp.removeAttribute("href");else rp.href=runePixelsUrl(name);
+  $("charName").hidden=!unnamed;$("charSubtitle").textContent=unnamed?"Name not set":"Active character";
+  rp.title="View "+name+" on RunePixels (opens in new tab)";rp.setAttribute("aria-label",rp.title);
   $("pname").textContent=name;$("charInitial").textContent=Array.from(name.trim())[0]?.toUpperCase()||"?";$("bell").classList.toggle("on",!!ROOT.notif);
   const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1,sel=$("charSelect");
   $("singleCharacter").hidden=many;sel.hidden=!many;$("charSwitch").hidden=!many;$("charAddSmall").hidden=!many;$("charAdd").hidden=many;
@@ -267,6 +270,7 @@ function fillProf(){
     r.innerHTML=`<span class="sw"><span class="ck">${cur?"✓":""}</span><span class="pnm">${esc(p.name)}</span></span><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many?`<button class="a md" title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>`:""}`;
     r.querySelector(".mr").onclick=()=>openProf("ren",id);const d=r.querySelector(".md");if(d)d.onclick=()=>delProf(id);m.appendChild(r)});
   const sm=$("switchMenu");sm.innerHTML='<div class="mh">Switch character</div>';ids.forEach(id=>{const b=document.createElement("button");b.className="sw";b.textContent=(id===ROOT.current?"✓ ":"")+ROOT.profiles[id].name;b.onclick=()=>switchProf(id);sm.appendChild(b)})}
+$("charName").onclick=()=>openProf("ren",ROOT.current);
 $("charSelect").onchange=e=>switchProf(e.target.value);
 $("charAdd").onclick=$("charAddSmall").onclick=()=>openProf("new");
 const MENUS=[["pmenu","pbtn"],["vmenu","vbtn"],["switchMenu","charSwitch"]];

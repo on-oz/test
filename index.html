@@ -21,16 +21,19 @@
 </header>
 <div id="layout">
   <aside id="tb" class="sidebar" aria-label="Checklist controls">
-    <div class="sidegroup"><div class="sideheading">Character</div>
+    <div class="sidegroup character-group"><div class="sideheading">Character</div>
       <div class="character-row">
-        <div id="singleCharacter" class="character-card"><span id="charInitial" class="char-initial"></span><span class="sidelabel char-details"><strong id="pname"></strong><small>Active character</small></span></div>
+        <div id="singleCharacter" class="character-card"><span id="charInitial" class="char-initial"></span><span class="sidelabel char-details"><strong id="pname"></strong><small id="charSubtitle">Active character</small></span></div>
         <select id="charSelect" aria-label="Switch character" hidden></select>
         <button id="charSwitch" title="Switch character" aria-label="Switch character" hidden><span class="sideicon">♙</span></button>
-        <button id="charAddSmall" title="Add character" aria-label="Add character" hidden><span class="sideicon">＋</span></button>
-        <button id="pbtn" title="Character settings" aria-label="Character settings" aria-haspopup="true" aria-expanded="false"><span class="sideicon">⚙</span></button>
       </div>
+      <div class="character-actions">
+        <button id="charAddSmall" title="Add character" aria-label="Add character" hidden><span class="sideicon">＋</span><span class="sidelabel">Add</span></button>
+        <button id="pbtn" title="Character settings" aria-label="Character settings" aria-haspopup="true" aria-expanded="false"><span class="sideicon">⚙</span><span class="sidelabel">Manage</span></button>
+      </div>
+      <button id="charName" hidden title="Set character name"><span class="sideicon">✎</span><span class="sidelabel">Set character name</span></button>
       <button id="charAdd" title="Add another character"><span class="sideicon">＋</span><span class="sidelabel">Add another character</span></button>
-      <a id="runePixels" class="side-link" target="_blank" rel="noopener noreferrer" title="Open character on RunePixels"><span class="sideicon" aria-hidden="true">↗</span><span class="sidelabel">RunePixels</span></a>
+      <a hidden id="runePixels" class="side-link" target="_blank" rel="noopener noreferrer" title="Open character on RunePixels"><span class="sideicon" aria-hidden="true">↗</span><span class="sidelabel">RunePixels</span></a>
     </div>
     <div class="sidegroup"><div class="sideheading">View</div>
       <button data-view="all" title="All entries"><span class="sideicon">▦</span><span class="sidelabel">All entries</span></button>
