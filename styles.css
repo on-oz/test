@@ -239,3 +239,12 @@ body.compact li:has(.subpanel)>.a{flex-shrink:0;padding-top:2px;padding-bottom:2
 body.edit li.hid{opacity:1}
 body.edit li.hid>.n{opacity:.65}
 body.edit li.hid .hidden-tag{display:inline-block;font-size:10px;font-weight:600;line-height:1.5;margin-left:6px;padding:0 6px;border:1px solid var(--muted);border-radius:5px;color:var(--muted);vertical-align:middle}
+
+/* Accent swatches are colour samples, not standard dialog buttons. */
+#dlgT #acRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 2px}
+#dlgT #acRow .swb,#dlgT #acRow #acCustom{box-sizing:border-box;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;padding:0!important;margin:0;border-radius:50%;border:2px solid transparent;outline:1px solid var(--line);outline-offset:2px;overflow:hidden;box-shadow:none}
+#dlgT #acRow .on{outline:2px solid var(--text);outline-offset:2px}
+#dlgT #acRow :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#dlgT #acCustom::-webkit-color-swatch-wrapper{padding:0}
+#dlgT #acCustom::-webkit-color-swatch{border:0;border-radius:50%}
+#dlgT #acCustom::-moz-color-swatch{border:0;border-radius:50%}
