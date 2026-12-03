@@ -207,15 +207,14 @@ $("tundo").onclick=()=>{if(!UNDO)return;SEL.clear();ROOT.profiles=JSON.parse(UND
 $("theme").onclick=()=>$("dlgT").showModal();$("tClose").onclick=()=>$("dlgT").close();
 $("dlgT").addEventListener("click",e=>{const b=e.target.closest("[data-th],[data-ac]");if(!b)return;if(b.dataset.th)ROOT.theme=b.dataset.th;if(b.dataset.ac)ROOT.accent=b.dataset.ac;save();applyTheme()});
 if(mq&&mq.addEventListener)mq.addEventListener("change",()=>applyTheme());
-$("hdone").onchange=e=>{ROOT.hideDone=e.target.checked;save();render()};
 $("dlast").onchange=e=>{ROOT.doneLast=e.target.checked;save();render()};
 function buildBtnOpts(){BTNS.forEach(([k,label,ico])=>{const l=document.createElement("label");l.className="opt";
   l.innerHTML=`<input type="checkbox" data-btn="${k}">${ico()}<span>${label}</span>`;
   l.querySelector("input").onchange=e=>{ROOT.btnOff=ROOT.btnOff||{};ROOT.btnOff[k]=!e.target.checked;save();render()};
   $("btnOpts").appendChild(l)})}
-function syncView(){const off=ROOT.btnOff||{};$("hdone").checked=!!ROOT.hideDone;$("dlast").checked=!!ROOT.doneLast;
+function syncView(){const off=ROOT.btnOff||{};$("dlast").checked=!!ROOT.doneLast;
   BTNS.forEach(([k])=>{document.body.classList.toggle("no-"+k,!!off[k]);const i=document.querySelector(`[data-btn="${k}"]`);if(i)i.checked=!off[k]});
-  $("vbtn").classList.toggle("on",!!(ROOT.hideDone||ROOT.doneLast||BTNS.some(([k])=>off[k])))}
+  $("vbtn").classList.toggle("on",!!(ROOT.doneLast||BTNS.some(([k])=>off[k])))}
 function showExport(){$("tok").value=JSON.stringify(ROOT,null,2);$("copy").textContent="Copy"}
 function openIO(){ $("exBox").style.display=""; $("imBox").style.display="";
   showExport(); $("imp").value=""; $("file").value=""; $("err").style.display="none";
@@ -259,16 +258,18 @@ function runePixelsUrl(name){return "https://runepixels.com/players/"+encodeURIC
 function fillProf(){
   const rp=$("runePixels"),name=ROOT.profiles[ROOT.current].name;
   rp.href=runePixelsUrl(name);rp.title="View "+name+" on RunePixels (opens in new tab)";rp.setAttribute("aria-label",rp.title);
-  $("pname").textContent=ROOT.profiles[ROOT.current].name;$("bell").classList.toggle("on",!!ROOT.notif);
-  const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1;m.innerHTML='<div class="mh">Characters</div>';
+  $("pname").textContent=name;$("charInitial").textContent=Array.from(name.trim())[0]?.toUpperCase()||"?";$("bell").classList.toggle("on",!!ROOT.notif);
+  const m=$("pmenu"),ids=Object.keys(ROOT.profiles),many=ids.length>1,sel=$("charSelect");
+  $("singleCharacter").hidden=many;sel.hidden=!many;$("charSwitch").hidden=!many;$("charAddSmall").hidden=!many;$("charAdd").hidden=many;
+  sel.replaceChildren(...ids.map(id=>new Option(ROOT.profiles[id].name,id)));sel.value=ROOT.current;
+  m.innerHTML='<div class="mh">Character settings</div>';
   ids.forEach(id=>{const p=ROOT.profiles[id],cur=id===ROOT.current,r=document.createElement("div");r.className="mi"+(cur?" cur":"");
-    r.innerHTML=`<button class="sw"><span class="ck">${cur?"✓":""}</span><span class="pnm">${esc(p.name)}</span></button><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many?`<button class="a md" title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>`:""}`;
-    r.querySelector(".sw").onclick=()=>switchProf(id);
-    r.querySelector(".mr").onclick=()=>openProf("ren",id);
-    const d=r.querySelector(".md");if(d)d.onclick=()=>delProf(id);
-    m.appendChild(r)});
-  const n=document.createElement("button");n.className="mnew";n.textContent="＋ New character";n.onclick=()=>openProf("new");m.appendChild(n)}
-const MENUS=[["pmenu","pbtn"],["vmenu","vbtn"]];
+    r.innerHTML=`<span class="sw"><span class="ck">${cur?"✓":""}</span><span class="pnm">${esc(p.name)}</span></span><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many?`<button class="a md" title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>`:""}`;
+    r.querySelector(".mr").onclick=()=>openProf("ren",id);const d=r.querySelector(".md");if(d)d.onclick=()=>delProf(id);m.appendChild(r)});
+  const sm=$("switchMenu");sm.innerHTML='<div class="mh">Switch character</div>';ids.forEach(id=>{const b=document.createElement("button");b.className="sw";b.textContent=(id===ROOT.current?"✓ ":"")+ROOT.profiles[id].name;b.onclick=()=>switchProf(id);sm.appendChild(b)})}
+$("charSelect").onchange=e=>switchProf(e.target.value);
+$("charAdd").onclick=$("charAddSmall").onclick=()=>openProf("new");
+const MENUS=[["pmenu","pbtn"],["vmenu","vbtn"],["switchMenu","charSwitch"]];
 function closeMenu(){MENUS.forEach(([m,b])=>{$(m).hidden=true;$(b).setAttribute("aria-expanded","false")})}
 MENUS.forEach(([mi,bi])=>$(bi).onclick=()=>{const m=$(mi),open=m.hidden;closeMenu();if(!open)return;
   m.hidden=false;const r=$(bi).getBoundingClientRect();
@@ -286,7 +287,7 @@ $("mnu").onclick=()=>{closeMenu();if(mobileNav.matches)drawerOpen=!drawerOpen;el
 $("sideBackdrop").onclick=()=>{closeMenu();closeDrawer();$("mnu").focus()};
 mobileNav.addEventListener("change",()=>{drawerOpen=false;closeMenu();syncNav()});tabletNav.addEventListener("change",syncNav);
 addEventListener("resize",closeMenu);
-$("tb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!["pbtn","vbtn","sideHidden","sideDone"].includes(b.id))closeDrawer()});
+$("tb").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!["pbtn","vbtn","sideHidden","sideDone","charSwitch"].includes(b.id))closeDrawer()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawerOpen&&!document.querySelector("dialog[open]")){closeDrawer();$("mnu").focus()}});
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{sectionView=b.dataset.view;try{localStorage.setItem("rschecklist-section-view",sectionView)}catch(e){}render()});
 function viewKeys(){return sectionView==="all"?Object.keys(CYCLES):[sectionView]}

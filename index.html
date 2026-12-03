@@ -22,7 +22,14 @@
 <div id="layout">
   <aside id="tb" class="sidebar" aria-label="Checklist controls">
     <div class="sidegroup"><div class="sideheading">Character</div>
-      <button id="pbtn" title="Manage characters" aria-label="Manage characters" aria-haspopup="true" aria-expanded="false"><span class="sideicon">♙</span><span class="sidelabel" id="pname"></span></button>
+      <div class="character-row">
+        <div id="singleCharacter" class="character-card"><span id="charInitial" class="char-initial"></span><span class="sidelabel char-details"><strong id="pname"></strong><small>Active character</small></span></div>
+        <select id="charSelect" aria-label="Switch character" hidden></select>
+        <button id="charSwitch" title="Switch character" aria-label="Switch character" hidden><span class="sideicon">♙</span></button>
+        <button id="charAddSmall" title="Add character" aria-label="Add character" hidden><span class="sideicon">＋</span></button>
+        <button id="pbtn" title="Character settings" aria-label="Character settings" aria-haspopup="true" aria-expanded="false"><span class="sideicon">⚙</span></button>
+      </div>
+      <button id="charAdd" title="Add another character"><span class="sideicon">＋</span><span class="sidelabel">Add another character</span></button>
       <a id="runePixels" class="side-link" target="_blank" rel="noopener noreferrer" title="Open character on RunePixels"><span class="sideicon" aria-hidden="true">↗</span><span class="sidelabel">RunePixels</span></a>
     </div>
     <div class="sidegroup"><div class="sideheading">View</div>
@@ -32,8 +39,8 @@
       <button data-view="monthly" title="Monthlies"><span class="sideicon">▣</span><span class="sidelabel">Monthlies</span></button>
     </div>
     <div class="sidegroup"><div class="sideheading">Filters</div>
-      <button id="sideHidden" title="Show hidden entries" aria-pressed="false"><span class="sideicon">◉</span><span class="sidelabel">Show hidden</span></button>
-      <button id="sideDone" title="Hide completed entries" aria-pressed="false"><span class="sideicon">✓</span><span class="sidelabel">Hide completed</span></button>
+      <button id="sideHidden" title="Show hidden entries" aria-pressed="false"><span class="sideicon">◉</span><span class="sidelabel">Show hidden</span><span class="filter-switch" aria-hidden="true"></span></button>
+      <button id="sideDone" title="Hide completed entries" aria-pressed="false"><span class="sideicon">✓</span><span class="sidelabel">Hide completed</span><span class="filter-switch" aria-hidden="true"></span></button>
       <button id="vbtn" title="More filters and row controls" aria-haspopup="true" aria-expanded="false"><span class="sideicon">⚙</span><span class="sidelabel">More filters</span></button>
     </div>
     <div class="sidegroup sidebottom"><div class="sideheading">Settings</div>
@@ -96,10 +103,10 @@
   <p id="iText" style="white-space:pre-line"></p>
   <div class="row"><button id="iClose">Close</button></div>
 </dialog>
+<div id="switchMenu" class="cmenu" hidden></div>
 <div id="pmenu" class="cmenu" hidden></div>
 <div id="vmenu" class="cmenu" role="group" aria-label="Filter and view options" hidden>
   <div class="mh">Completed tasks</div>
-  <label class="opt"><input type="checkbox" id="hdone"> Hide done</label>
   <label class="opt"><input type="checkbox" id="dlast"> Move done to bottom</label>
   <div class="mh sep">Show row buttons</div>
   <div id="btnOpts"></div>

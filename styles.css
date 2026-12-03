@@ -291,3 +291,25 @@ body:not(.nav-expanded) #cloudAuthBtn{font-size:0!important}body:not(.nav-expand
 #tb.sidebar .side-link:hover{background:var(--surface);border-color:var(--line);color:var(--accent)}
 #tb.sidebar .side-link:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 body:not(.nav-expanded) #tb.sidebar .side-link{justify-content:center;padding:7px 0}
+
+/* Adaptive character controls and compact filter switches. */
+.character-row{display:flex;align-items:center;gap:5px;min-width:0}
+.character-card{display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:var(--surface);border-radius:9px;padding:8px}
+.character-card[hidden],#charSelect[hidden]{display:none!important}
+.char-initial{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:7px;background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:var(--accent);font-weight:750}
+.char-details{display:flex;flex-direction:column;min-width:0;gap:2px}.char-details small{font-size:10px;color:var(--muted)}
+#pname{max-width:100%;display:block;font-size:13px}
+#tb.sidebar .character-row button{width:32px;flex:0 0 32px;padding:4px;justify-content:center}
+#charSelect{flex:1;min-width:0;width:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 4px;font:inherit;font-size:12px}
+#tb.sidebar #charAdd{border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--accent);font-size:12px;gap:5px}
+#charAdd .sideicon{color:var(--accent)}
+body.nav-expanded #tb.sidebar #charSwitch{display:none}
+body:not(.nav-expanded) .character-row{flex-direction:column;width:100%}
+body:not(.nav-expanded) .character-card{padding:5px;flex:none}
+body:not(.nav-expanded) #charSelect{display:none}
+body:not(.nav-expanded) #tb.sidebar .character-row button{width:100%;flex:auto}
+#switchMenu .sw{display:block;width:100%}
+.filter-switch{margin-left:auto;flex:0 0 30px;height:18px;border-radius:20px;background:var(--line);padding:3px;box-sizing:border-box;display:flex;align-items:center}
+.filter-switch::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .15s}
+button.on .filter-switch{background:var(--accent)}button.on .filter-switch::before{transform:translateX(12px);background:var(--bg)}
+body:not(.nav-expanded) .filter-switch{display:none}
